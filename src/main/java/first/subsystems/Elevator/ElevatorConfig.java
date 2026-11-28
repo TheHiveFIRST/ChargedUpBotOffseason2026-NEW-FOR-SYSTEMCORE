@@ -1,4 +1,4 @@
-package first.subsystems.ElevatorSubsystem;
+package first.subsystems.Elevator;
 
 import com.revrobotics.spark.config.SparkMaxConfig;
 

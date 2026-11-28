@@ -1,4 +1,4 @@
-package first.subsystems.ElevatorSubsystem;
+package first.subsystems.Elevator;
 
 import org.wpilib.math.trajectory.TrapezoidProfile.Constraints;
 

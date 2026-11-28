@@ -4,8 +4,9 @@
 
 package first.robot;
 
-import first.robot.Constants.OIConstants;
-import first.subsystems.DriveSubsystem;
+import first.robot.GeneralConstants.OIConstants;
+import first.subsystems.Drive.DriveSubsystem;
+
 import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.command2.InstantCommand;
 import org.wpilib.command2.RunCommand;

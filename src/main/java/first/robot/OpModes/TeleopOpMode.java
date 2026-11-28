@@ -1,7 +1,9 @@
-package first.robot;
+package first.robot.OpModes;
 
 import org.wpilib.opmode.PeriodicOpMode;
 import org.wpilib.opmode.Teleop;
+
+import first.robot.Robot;
 
 @Teleop
 public class TeleopOpMode extends PeriodicOpMode {

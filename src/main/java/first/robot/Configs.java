@@ -3,8 +3,10 @@ package first.robot;
 import com.revrobotics.spark.FeedbackSensor;
 import com.revrobotics.spark.config.AbsoluteEncoderConfig;
 import com.revrobotics.spark.config.SparkBaseConfig.IdleMode;
+
+import first.subsystems.Drive.ModuleConstants;
+
 import com.revrobotics.spark.config.SparkMaxConfig;
-import first.robot.Constants.ModuleConstants;
 
 public final class Configs {
   public static final class MAXSwerveModule {

@@ -2,9 +2,9 @@
 // Open Source Software; you can modify and/or share it under the terms of
 // the WPILib BSD license file in the root directory of this project.
 
-package first.subsystems;
+package first.subsystems.Drive;
 
-import first.robot.Constants.DriveConstants;
+
 import org.wpilib.command2.SubsystemBase;
 import org.wpilib.hardware.imu.OnboardIMU;
 import org.wpilib.telemetry.Telemetry;
@@ -50,9 +50,12 @@ public class DriveSubsystem extends SubsystemBase {
   // The gyro sensor (SystemCore onboard IMU)
   private final OnboardIMU m_gyro = new OnboardIMU(OnboardIMU.MountOrientation.FLAT);
 
-  private final PIDController m_headingPID = new PIDController(0.1, 0, 0.01);
-  private final PIDController m_xPID = new PIDController(10, 0, 0);
-  private final PIDController m_yPID = new PIDController(10, 0, 0);
+  private final PIDController m_headingPID = new PIDController(0.12, 0, 0.01);
+  
+  public static boolean atPos = false;
+
+  public static boolean atHeading = false;
+
 
   // Odometry class for tracking robot pose
   private final SwerveDriveOdometry m_odometry =
@@ -67,7 +70,11 @@ public class DriveSubsystem extends SubsystemBase {
           });
 
   /** Creates a new DriveSubsystem. */
-  public DriveSubsystem() {}
+  public DriveSubsystem() {
+    zeroHeading();
+    resetOdometry(new Pose2d(0, 0, new Rotation2d(0)));
+
+  }
 
   @Override
   public void periodic() {
@@ -158,39 +165,21 @@ public class DriveSubsystem extends SubsystemBase {
       boolean slowMode,
       Rotation2d targetHeading) {
     // Convert the commanded speeds into the correct units for the drivetrain
+    
 
     m_headingPID.setSetpoint(targetHeading.getDegrees());
+    m_headingPID.setTolerance(1.5);
+    atHeading = m_headingPID.atSetpoint();
     double rot = m_headingPID.calculate(m_gyro.getRotation2d().getDegrees());
     rot = Math.min(1.0, Math.max(-1.0, rot));
 
-    double xSpeedDelivered = xSpeed * DriveConstants.kMaxSpeedMetersPerSecond;
-    double ySpeedDelivered = ySpeed * DriveConstants.kMaxSpeedMetersPerSecond;
-    double rotDelivered = rot * DriveConstants.kMaxAngularSpeed;
-
-    if (slowMode) {
-      xSpeed *= DriveConstants.kSlowModeMultiplier;
-      ySpeed *= DriveConstants.kSlowModeMultiplier;
-      rot *= DriveConstants.kSlowModeMultiplier;
+    if (atHeading){
+       drive(xSpeed, ySpeed, 0, fieldRelative, slowMode);
+    } else {
+      drive(xSpeed, ySpeed, rot, fieldRelative, slowMode);
     }
 
-    ChassisVelocities velocities =
-        new ChassisVelocities(xSpeedDelivered, ySpeedDelivered, rotDelivered);
-
-    // In 2027, field-relative -> robot-relative is done on the object itself.
-    if (fieldRelative) {
-      velocities = velocities.toRobotRelative(m_gyro.getRotation2d());
-    }
-
-    SwerveModuleVelocity[] moduleVelocities =
-        DriveConstants.kDriveKinematics.toSwerveModuleVelocities(velocities);
-    moduleVelocities =
-        SwerveDriveKinematics.desaturateWheelVelocities(
-            moduleVelocities, DriveConstants.kMaxSpeedMetersPerSecond);
-
-    m_frontLeft.setDesiredState(moduleVelocities[0]);
-    m_frontRight.setDesiredState(moduleVelocities[1]);
-    m_rearLeft.setDesiredState(moduleVelocities[2]);
-    m_rearRight.setDesiredState(moduleVelocities[3]);
+   
   }
 
   public void driveToPos(
@@ -204,20 +193,24 @@ public class DriveSubsystem extends SubsystemBase {
     m_headingPID.setSetpoint(targetHeading.getDegrees());
     double xerror = xTarget - getPose().getX();
     double yerror = yTarget - getPose().getY();
-    double xp = 1.0;
-    double yp = 1.0;
+    double xp = 5;
+    double yp = 5;
     double xpower = xerror * xp;
     double ypower = yerror * yp;
     double rot = m_headingPID.calculate(m_gyro.getRotation2d().getDegrees());
     rot = Math.min(1.0, Math.max(-1.0, rot));
     double xclamped = Math.clamp(xpower, -1.0, 1.0);
     double yclamped = Math.clamp(ypower, -1.0, 1.0);
+    m_headingPID.setTolerance(2);
+    atHeading = m_headingPID.atSetpoint();
 
-    double xSpeedDelivered = xclamped * DriveConstants.kMaxSpeedMetersPerSecond;
-    double ySpeedDelivered = yclamped * DriveConstants.kMaxSpeedMetersPerSecond;
-    double rotDelivered = rot * DriveConstants.kMaxAngularSpeed;
+    atPos = Math.sqrt((xerror*xerror + yerror*yerror)) < 0.03;
 
-    drive(xSpeedDelivered, ySpeedDelivered, rotDelivered, true, false);
+    if (atPos && atHeading) {
+      setX();
+    } else {
+    drive(xclamped, yclamped, rot, true, slowMode);
+   }
   }
 
   /** Sets the wheels into an X formation to prevent movement. */
