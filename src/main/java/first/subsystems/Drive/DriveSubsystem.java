@@ -7,7 +7,7 @@ package first.subsystems.Drive;
 
 import org.wpilib.command2.SubsystemBase;
 import org.wpilib.hardware.imu.OnboardIMU;
-import org.wpilib.telemetry.Telemetry;
+
 import org.wpilib.math.controller.PIDController;
 import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.math.geometry.Rotation2d;
@@ -16,8 +16,7 @@ import org.wpilib.math.kinematics.SwerveDriveKinematics;
 import org.wpilib.math.kinematics.SwerveDriveOdometry;
 import org.wpilib.math.kinematics.SwerveModulePosition;
 import org.wpilib.math.kinematics.SwerveModuleVelocity;
-import org.wpilib.math.util.MathUtil;
-import org.wpilib.telemetry.Telemetry;
+
 
 public class DriveSubsystem extends SubsystemBase {
   // Create MAXSwerveModules
@@ -50,7 +49,7 @@ public class DriveSubsystem extends SubsystemBase {
   // The gyro sensor (SystemCore onboard IMU)
   private final OnboardIMU m_gyro = new OnboardIMU(OnboardIMU.MountOrientation.FLAT);
 
-  private final PIDController m_headingPID = new PIDController(0.12, 0, 0.01);
+  private final PIDController m_headingPID = new PIDController(DriveConstants.HeadingkP, DriveConstants.HeadingkI, DriveConstants.HeadingkD);
   
   public static boolean atPos = false;
 
@@ -168,7 +167,7 @@ public class DriveSubsystem extends SubsystemBase {
     
 
     m_headingPID.setSetpoint(targetHeading.getDegrees());
-    m_headingPID.setTolerance(1.5);
+    m_headingPID.setTolerance(DriveConstants.HeadingkTolerance);
     atHeading = m_headingPID.atSetpoint();
     double rot = m_headingPID.calculate(m_gyro.getRotation2d().getDegrees());
     rot = Math.min(1.0, Math.max(-1.0, rot));
@@ -193,18 +192,18 @@ public class DriveSubsystem extends SubsystemBase {
     m_headingPID.setSetpoint(targetHeading.getDegrees());
     double xerror = xTarget - getPose().getX();
     double yerror = yTarget - getPose().getY();
-    double xp = 5;
-    double yp = 5;
+    double xp = DriveConstants.DrivekP;
+    double yp = DriveConstants.DrivekP;
     double xpower = xerror * xp;
     double ypower = yerror * yp;
     double rot = m_headingPID.calculate(m_gyro.getRotation2d().getDegrees());
     rot = Math.min(1.0, Math.max(-1.0, rot));
-    double xclamped = Math.clamp(xpower, -1.0, 1.0);
-    double yclamped = Math.clamp(ypower, -1.0, 1.0);
-    m_headingPID.setTolerance(2);
+    double xclamped = Math.clamp(xpower, -0.7, 0.7);
+    double yclamped = Math.clamp(ypower, -0.7, 0.7);
+    m_headingPID.setTolerance(DriveConstants.HeadingkTolerance);
     atHeading = m_headingPID.atSetpoint();
 
-    atPos = Math.sqrt((xerror*xerror + yerror*yerror)) < 0.03;
+    atPos = Math.sqrt((xerror*xerror + yerror*yerror)) < DriveConstants.DriveTolerance;
 
     if (atPos && atHeading) {
       setX();

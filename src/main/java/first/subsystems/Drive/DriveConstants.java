@@ -2,7 +2,7 @@ package first.subsystems.Drive;
 
 import org.wpilib.math.geometry.Translation2d;
 import org.wpilib.math.kinematics.SwerveDriveKinematics;
-import org.wpilib.math.trajectory.TrapezoidProfile;
+
 import org.wpilib.math.util.Units;
 
 public final class DriveConstants {
@@ -44,4 +44,13 @@ public final class DriveConstants {
     public static final int kRearRightTurningCanId = 5;
 
     public static final boolean kGyroReversed = false;
+
+    //PID coefficientds
+    public static final double HeadingkP = 0.12;
+    public static final double HeadingkI = 0.0;
+    public static final double HeadingkD = 0.01;
+    public static final double HeadingkTolerance = 1.5;
+
+    public static final double DrivekP = 5;
+    public static final double DriveTolerance = 0.03;
   }
