@@ -127,16 +127,16 @@ public class DriveSubsystem extends SubsystemBase {
   public void drive(
       double xSpeed, double ySpeed, double rot, boolean fieldRelative, boolean slowMode) {
     // Convert the commanded speeds into the correct units for the drivetrain
-
-    double xSpeedDelivered = xSpeed * DriveConstants.kMaxSpeedMetersPerSecond;
-    double ySpeedDelivered = ySpeed * DriveConstants.kMaxSpeedMetersPerSecond;
-    double rotDelivered = rot * DriveConstants.kMaxAngularSpeed;
-
     if (slowMode) {
       xSpeed *= DriveConstants.kSlowModeMultiplier;
       ySpeed *= DriveConstants.kSlowModeMultiplier;
       rot *= DriveConstants.kSlowModeMultiplier;
     }
+    double xSpeedDelivered = xSpeed * DriveConstants.kMaxSpeedMetersPerSecond;
+    double ySpeedDelivered = ySpeed * DriveConstants.kMaxSpeedMetersPerSecond;
+    double rotDelivered = rot * DriveConstants.kMaxAngularSpeed;
+
+    
 
     ChassisVelocities velocities =
         new ChassisVelocities(xSpeedDelivered, ySpeedDelivered, rotDelivered);
