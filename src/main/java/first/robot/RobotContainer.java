@@ -6,6 +6,7 @@ package first.robot;
 
 import first.robot.GeneralConstants.OIConstants;
 import first.subsystems.Drive.DriveSubsystem;
+import first.subsystems.Vision.Vision;
 
 import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.command2.InstantCommand;
@@ -25,6 +26,11 @@ import org.wpilib.math.util.MathUtil;
 public class RobotContainer {
   // The robot's subsystems
   private final DriveSubsystem m_robotDrive = new DriveSubsystem();
+  private final Vision m_vision = new Vision(m_robotDrive::addVisionMeasurement);
+  public void updateVision() {
+    m_vision.periodic();
+}
+
   // private final RollerSubsystem m_rollerSubsystem = new RollerSubsystem();
   // private final ElevatorSubsystem m_elevatorSubsystem = new ElevatorSubsystem();
 

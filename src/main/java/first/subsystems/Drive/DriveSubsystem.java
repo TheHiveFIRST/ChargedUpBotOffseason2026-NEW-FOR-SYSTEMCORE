@@ -4,20 +4,19 @@
 
 package first.subsystems.Drive;
 
-
 import org.wpilib.command2.SubsystemBase;
 import org.wpilib.hardware.imu.OnboardIMU;
-import org.wpilib.telemetry.Telemetry;
 import org.wpilib.math.controller.PIDController;
+import org.wpilib.math.estimator.SwerveDrivePoseEstimator;
 import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.math.kinematics.ChassisVelocities;
 import org.wpilib.math.kinematics.SwerveDriveKinematics;
-import org.wpilib.math.kinematics.SwerveDriveOdometry;
 import org.wpilib.math.kinematics.SwerveModulePosition;
 import org.wpilib.math.kinematics.SwerveModuleVelocity;
-import org.wpilib.math.util.MathUtil;
-import org.wpilib.telemetry.Telemetry;
+import org.wpilib.math.linalg.Matrix;
+import org.wpilib.math.numbers.N1;
+import org.wpilib.math.numbers.N3;
 
 public class DriveSubsystem extends SubsystemBase {
   // Create MAXSwerveModules
@@ -45,21 +44,19 @@ public class DriveSubsystem extends SubsystemBase {
           DriveConstants.kRearRightTurningCanId,
           DriveConstants.kBackRightChassisAngularOffset);
 
-  public static boolean isSlowMode = false; // Flag to indicate if slow mode is active
+  public static boolean isSlowMode = false;
 
   // The gyro sensor (SystemCore onboard IMU)
   private final OnboardIMU m_gyro = new OnboardIMU(OnboardIMU.MountOrientation.FLAT);
 
   private final PIDController m_headingPID = new PIDController(0.12, 0, 0.01);
-  
-  public static boolean atPos = false;
 
+  public static boolean atPos = false;
   public static boolean atHeading = false;
 
-
-  // Odometry class for tracking robot pose
-  private final SwerveDriveOdometry m_odometry =
-      new SwerveDriveOdometry(
+  // PoseEstimator combines wheel odometry with vision measurements
+  private final SwerveDrivePoseEstimator m_poseEstimator =
+      new SwerveDrivePoseEstimator(
           DriveConstants.kDriveKinematics,
           m_gyro.getRotation2d(),
           new SwerveModulePosition[] {
@@ -67,19 +64,19 @@ public class DriveSubsystem extends SubsystemBase {
             m_frontRight.getPosition(),
             m_rearLeft.getPosition(),
             m_rearRight.getPosition()
-          });
+          },
+          new Pose2d());
 
   /** Creates a new DriveSubsystem. */
   public DriveSubsystem() {
     zeroHeading();
     resetOdometry(new Pose2d(0, 0, new Rotation2d(0)));
-
   }
 
   @Override
   public void periodic() {
-    // Update the odometry in the periodic block
-    m_odometry.update(
+    // Update the pose estimator with wheel encoders and gyro
+    m_poseEstimator.update(
         m_gyro.getRotation2d(),
         new SwerveModulePosition[] {
           m_frontLeft.getPosition(),
@@ -90,12 +87,29 @@ public class DriveSubsystem extends SubsystemBase {
   }
 
   /**
+   * Passes a vision pose measurement into the pose estimator.
+   * Matches the Vision.EstimateConsumer functional interface.
+   */
+  public void addVisionMeasurement(
+      Pose2d visionRobotPoseMeters,
+      double timestampSeconds,
+      Matrix<N3, N1> visionMeasurementStdDevs) {
+    // Reject vision updates if spinning faster than 720 deg/s
+    if (Math.abs(getTurnRate()) > 720) {
+      return;
+    }
+
+    m_poseEstimator.addVisionMeasurement(
+        visionRobotPoseMeters, timestampSeconds, visionMeasurementStdDevs);
+  }
+
+  /**
    * Returns the currently-estimated pose of the robot.
    *
    * @return The pose.
    */
   public Pose2d getPose() {
-    return m_odometry.getPose();
+    return m_poseEstimator.getEstimatedPosition();
   }
 
   /**
@@ -104,7 +118,7 @@ public class DriveSubsystem extends SubsystemBase {
    * @param pose The pose to which to set the odometry.
    */
   public void resetOdometry(Pose2d pose) {
-    m_odometry.resetPosition(
+    m_poseEstimator.resetPosition(
         m_gyro.getRotation2d(),
         new SwerveModulePosition[] {
           m_frontLeft.getPosition(),
@@ -115,18 +129,8 @@ public class DriveSubsystem extends SubsystemBase {
         pose);
   }
 
-  /**
-   * Method to drive the robot using joystick info.
-   *
-   * @param xSpeed Speed of the robot in the x direction (forward).
-   * @param ySpeed Speed of the robot in the y direction (sideways).
-   * @param rot Angular rate of the robot.
-   * @param fieldRelative Whether the provided x and y speeds are relative to the field.
-   * @param slowMode Whether to operate in slow mode.
-   */
   public void drive(
       double xSpeed, double ySpeed, double rot, boolean fieldRelative, boolean slowMode) {
-    // Convert the commanded speeds into the correct units for the drivetrain
     if (slowMode) {
       xSpeed *= DriveConstants.kSlowModeMultiplier;
       ySpeed *= DriveConstants.kSlowModeMultiplier;
@@ -136,12 +140,9 @@ public class DriveSubsystem extends SubsystemBase {
     double ySpeedDelivered = ySpeed * DriveConstants.kMaxSpeedMetersPerSecond;
     double rotDelivered = rot * DriveConstants.kMaxAngularSpeed;
 
-    
-
     ChassisVelocities velocities =
         new ChassisVelocities(xSpeedDelivered, ySpeedDelivered, rotDelivered);
 
-    // In 2027, field-relative -> robot-relative is done on the object itself.
     if (fieldRelative) {
       velocities = velocities.toRobotRelative(m_gyro.getRotation2d());
     }
@@ -164,22 +165,17 @@ public class DriveSubsystem extends SubsystemBase {
       boolean fieldRelative,
       boolean slowMode,
       Rotation2d targetHeading) {
-    // Convert the commanded speeds into the correct units for the drivetrain
-    
-
     m_headingPID.setSetpoint(targetHeading.getDegrees());
     m_headingPID.setTolerance(1.5);
     atHeading = m_headingPID.atSetpoint();
     double rot = m_headingPID.calculate(m_gyro.getRotation2d().getDegrees());
     rot = Math.min(1.0, Math.max(-1.0, rot));
 
-    if (atHeading){
-       drive(xSpeed, ySpeed, 0, fieldRelative, slowMode);
+    if (atHeading) {
+      drive(xSpeed, ySpeed, 0, fieldRelative, slowMode);
     } else {
       drive(xSpeed, ySpeed, rot, fieldRelative, slowMode);
     }
-
-   
   }
 
   public void driveToPos(
@@ -188,8 +184,6 @@ public class DriveSubsystem extends SubsystemBase {
       boolean fieldRelative,
       boolean slowMode,
       Rotation2d targetHeading) {
-    // Convert the commanded speeds into the correct units for the drivetrain
-
     m_headingPID.setSetpoint(targetHeading.getDegrees());
     double xerror = xTarget - getPose().getX();
     double yerror = yTarget - getPose().getY();
@@ -204,13 +198,13 @@ public class DriveSubsystem extends SubsystemBase {
     m_headingPID.setTolerance(2);
     atHeading = m_headingPID.atSetpoint();
 
-    atPos = Math.sqrt((xerror*xerror + yerror*yerror)) < 0.03;
+    atPos = Math.sqrt((xerror * xerror + yerror * yerror)) < 0.03;
 
     if (atPos && atHeading) {
       setX();
     } else {
-    drive(xclamped, yclamped, rot, true, slowMode);
-   }
+      drive(xclamped, yclamped, rot, true, slowMode);
+    }
   }
 
   /** Sets the wheels into an X formation to prevent movement. */
@@ -221,11 +215,7 @@ public class DriveSubsystem extends SubsystemBase {
     m_rearRight.setDesiredState(new SwerveModuleVelocity(0, Rotation2d.fromDegrees(45)));
   }
 
-  /**
-   * Sets the swerve module velocities.
-   *
-   * @param desiredStates The desired SwerveModule velocities.
-   */
+  /** Sets the swerve module velocities. */
   public void setModuleStates(SwerveModuleVelocity[] desiredStates) {
     desiredStates =
         SwerveDriveKinematics.desaturateWheelVelocities(
@@ -249,22 +239,13 @@ public class DriveSubsystem extends SubsystemBase {
     m_gyro.resetYaw();
   }
 
-  /**
-   * Returns the heading of the robot.
-   *
-   * @return the robot's heading in degrees, from -180 to 180
-   */
+  /** Returns the heading of the robot in degrees, from -180 to 180. */
   public double getHeading() {
     return m_gyro.getRotation2d().getDegrees();
   }
 
-  /**
-   * Returns the turn rate of the robot.
-   *
-   * @return The turn rate of the robot, in degrees per second
-   */
+  /** Returns the turn rate of the robot in degrees per second. */
   public double getTurnRate() {
-    // getGyroRateZ() returns radians per second on the SystemCore IMU.
     return Math.toDegrees(m_gyro.getGyroRateZ()) * (DriveConstants.kGyroReversed ? -1.0 : 1.0);
   }
 }
