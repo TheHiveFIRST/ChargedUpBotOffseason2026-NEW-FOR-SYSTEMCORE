@@ -17,6 +17,10 @@ import org.wpilib.math.kinematics.SwerveModuleVelocity;
 import org.wpilib.math.linalg.Matrix;
 import org.wpilib.math.numbers.N1;
 import org.wpilib.math.numbers.N3;
+import org.wpilib.telemetry.Telemetry;
+import org.wpilib.telemetry.TelemetryTable;
+
+import first.subsystems.Vision.VisionSubsystem;
 
 public class DriveSubsystem extends SubsystemBase {
   // Create MAXSwerveModules
@@ -54,6 +58,11 @@ public class DriveSubsystem extends SubsystemBase {
   public static boolean atPos = false;
   public static boolean atHeading = false;
 
+  private final VisionSubsystem m_vision;
+
+ private final TelemetryTable visionTelemetry =
+    Telemetry.getTable("Vision");
+
   // PoseEstimator combines wheel odometry with vision measurements
   private final SwerveDrivePoseEstimator m_poseEstimator =
       new SwerveDrivePoseEstimator(
@@ -71,11 +80,19 @@ public class DriveSubsystem extends SubsystemBase {
   public DriveSubsystem() {
     zeroHeading();
     resetOdometry(new Pose2d(0, 0, new Rotation2d(0)));
+
+    m_vision = new VisionSubsystem(
+        (pose, timestamp, stdDevs) -> {
+            addVisionMeasurement(pose, timestamp, stdDevs);
+        }
+    );
+
   }
 
   @Override
   public void periodic() {
     // Update the pose estimator with wheel encoders and gyro
+   
     m_poseEstimator.update(
         m_gyro.getRotation2d(),
         new SwerveModulePosition[] {
@@ -84,7 +101,30 @@ public class DriveSubsystem extends SubsystemBase {
           m_rearLeft.getPosition(),
           m_rearRight.getPosition()
         });
+     m_vision.periodic();
+
+// Drivetrain telemetry
+    
+
+    // Vision telemetry
+    visionTelemetry.log(
+        "Has Estimate",
+        m_vision.hasVisionEstimate());
+
+    visionTelemetry.log(
+        "Pose",
+        m_vision.getLatestVisionPose());
+      
   }
+
+  public Pose2d getEstimatedPose() {
+    return m_poseEstimator.getEstimatedPosition();
+  }
+
+  public Pose2d getLatestVisionPose() {
+    return m_vision.getLatestVisionPose();
+  }
+
 
   /**
    * Passes a vision pose measurement into the pose estimator.

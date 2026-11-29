@@ -12,11 +12,11 @@ import org.wpilib.math.numbers.N1;
 import org.wpilib.math.numbers.N3;
 
 public class VisionConstants {
-    public static final String kCameraName = "YOUR CAMERA NAME";
+    public static final String kCameraName = "Limelight_3_Photon";
 
     // Cam mounted facing forward, half a meter forward of center, half a meter up from center.
     public static final Transform3d kRobotToCam =
-            new Transform3d(new Translation3d(0.5, 0.0, 0.5), new Rotation3d(0, 0, 0));
+            new Transform3d(new Translation3d(0.3875, 0.1025, 0.19), new Rotation3d(0, 15 * Math.PI / 180, -95 * Math.PI / 180));
 
     // Replace with all 2026 tag IDs and Pose3d values from your 2026 field JSON
     public static final Map<Integer, Pose3d> kTagPoses = Map.of(

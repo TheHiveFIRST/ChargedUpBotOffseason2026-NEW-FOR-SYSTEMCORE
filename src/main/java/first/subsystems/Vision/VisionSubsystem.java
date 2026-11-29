@@ -15,7 +15,7 @@ import org.wpilib.math.linalg.VecBuilder;
 import org.wpilib.math.numbers.N1;
 import org.wpilib.math.numbers.N3;
 
-public class Vision {
+public class VisionSubsystem extends org.wpilib.command2.SubsystemBase {
     @FunctionalInterface
     public interface EstimateConsumer {
         void accept(Pose2d pose, double timestampSeconds, Matrix<N3, N1> estimationStdDevs);
@@ -27,7 +27,10 @@ public class Vision {
     private Matrix<N3, N1> curStdDevs = kSingleTagStdDevs;
     private final EstimateConsumer estConsumer;
 
-    public Vision(EstimateConsumer estConsumer) {
+    private Pose2d latestVisionPose = new Pose2d();
+    private boolean hasVisionEstimate = false;
+
+    public VisionSubsystem(EstimateConsumer estConsumer) {
         this.estConsumer = estConsumer;
         camera = new PhotonCamera(kCameraName);
     }
@@ -43,6 +46,9 @@ public class Vision {
 
             visionEst.ifPresent(
                     est -> {
+                        latestVisionPose = est.estimatedPose().toPose2d();
+                        hasVisionEstimate = true;
+
                         var estStdDevs = getEstimationStdDevs();
                         estConsumer.accept(
                                 est.estimatedPose().toPose2d(),
@@ -133,5 +139,13 @@ public class Vision {
 
     public Matrix<N3, N1> getEstimationStdDevs() {
         return curStdDevs;
+    }
+
+    public Pose2d getLatestVisionPose() {
+    return latestVisionPose;
+    }
+
+    public boolean hasVisionEstimate() {
+        return hasVisionEstimate;
     }
 }
