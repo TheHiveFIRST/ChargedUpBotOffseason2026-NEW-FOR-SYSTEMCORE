@@ -29,6 +29,7 @@ public class VisionSubsystem extends org.wpilib.command2.SubsystemBase {
 
     private Pose2d latestVisionPose = new Pose2d();
     private boolean hasVisionEstimate = false;
+    private double latestTimeStampSeconds = 0;
 
     public VisionSubsystem(EstimateConsumer estConsumer) {
         this.estConsumer = estConsumer;
@@ -48,6 +49,7 @@ public class VisionSubsystem extends org.wpilib.command2.SubsystemBase {
                     est -> {
                         latestVisionPose = est.estimatedPose().toPose2d();
                         hasVisionEstimate = true;
+                        latestTimeStampSeconds = est.timestampSeconds();
 
                         var estStdDevs = getEstimationStdDevs();
                         estConsumer.accept(
@@ -147,5 +149,9 @@ public class VisionSubsystem extends org.wpilib.command2.SubsystemBase {
 
     public boolean hasVisionEstimate() {
         return hasVisionEstimate;
+    }
+
+    public double getLatestVisionTimestamp(){
+        return latestTimeStampSeconds;
     }
 }
