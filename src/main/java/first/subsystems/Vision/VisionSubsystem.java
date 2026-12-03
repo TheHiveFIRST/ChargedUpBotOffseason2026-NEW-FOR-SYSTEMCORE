@@ -14,6 +14,8 @@ import org.wpilib.math.linalg.Matrix;
 import org.wpilib.math.linalg.VecBuilder;
 import org.wpilib.math.numbers.N1;
 import org.wpilib.math.numbers.N3;
+import org.wpilib.telemetry.Telemetry;
+import org.wpilib.telemetry.TelemetryTable;
 
 public class VisionSubsystem extends org.wpilib.command2.SubsystemBase {
     @FunctionalInterface
@@ -30,6 +32,9 @@ public class VisionSubsystem extends org.wpilib.command2.SubsystemBase {
     private Pose2d latestVisionPose = new Pose2d();
     private boolean hasVisionEstimate = false;
     private double latestTimeStampSeconds = 0;
+
+    private final TelemetryTable m_telemetry =
+    Telemetry.getTable("Vision");
 
     public VisionSubsystem(EstimateConsumer estConsumer) {
         this.estConsumer = estConsumer;
@@ -58,6 +63,8 @@ public class VisionSubsystem extends org.wpilib.command2.SubsystemBase {
                                 estStdDevs);
                     });
         }
+
+      m_telemetry.log("pose", latestVisionPose); 
     }
 
     private Optional<VisionEstimate> estimateCoprocMultiTagPose(PhotonPipelineResult result) {

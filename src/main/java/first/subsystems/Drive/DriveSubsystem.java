@@ -76,6 +76,18 @@ public class DriveSubsystem extends SubsystemBase {
           },
           new Pose2d());
 
+  private final SwerveDrivePoseEstimator m_poseEstimatorWVision =
+      new SwerveDrivePoseEstimator(
+          DriveConstants.kDriveKinematics,
+          m_gyro.getRotation2d(),
+          new SwerveModulePosition[] {
+            m_frontLeft.getPosition(),
+            m_frontRight.getPosition(),
+            m_rearLeft.getPosition(),
+            m_rearRight.getPosition()
+          },
+          new Pose2d());
+
   /** Creates a new DriveSubsystem. */
   public DriveSubsystem() {
     zeroHeading();
@@ -101,7 +113,21 @@ public class DriveSubsystem extends SubsystemBase {
           m_rearLeft.getPosition(),
           m_rearRight.getPosition()
         });
-     m_vision.periodic();
+    m_poseEstimatorWVision.update(m_gyro.getRotation2d(),
+        new SwerveModulePosition[] {
+          m_frontLeft.getPosition(),
+          m_frontRight.getPosition(),
+          m_rearLeft.getPosition(),
+          m_rearRight.getPosition()
+        });
+    m_vision.periodic();    
+    addVisionMeasurement(
+      m_vision.getLatestVisionPose(),
+     m_vision.getLatestVisionTimestamp(),
+     m_vision.getEstimationStdDevs());
+
+
+     
 
 // Drivetrain telemetry
     
@@ -113,6 +139,10 @@ public class DriveSubsystem extends SubsystemBase {
 
     visionTelemetry.log(
         "Pose",
+        m_vision.getLatestVisionPose());
+
+    visionTelemetry.log(
+        "CameraPresent?",
         m_vision.getLatestVisionPose());
       
   }
@@ -139,7 +169,7 @@ public class DriveSubsystem extends SubsystemBase {
       return;
     }
 
-    m_poseEstimator.addVisionMeasurement(
+    m_poseEstimatorWVision.addVisionMeasurement(
         visionRobotPoseMeters, timestampSeconds, visionMeasurementStdDevs);
   }
 
@@ -148,8 +178,12 @@ public class DriveSubsystem extends SubsystemBase {
    *
    * @return The pose.
    */
-  public Pose2d getPose() {
+  public Pose2d getOdoPose() {
     return m_poseEstimator.getEstimatedPosition();
+  }
+
+  public Pose2d getVisionOdoPose(){
+    return m_poseEstimatorWVision.getEstimatedPosition();
   }
 
   /**
@@ -159,6 +193,15 @@ public class DriveSubsystem extends SubsystemBase {
    */
   public void resetOdometry(Pose2d pose) {
     m_poseEstimator.resetPosition(
+        m_gyro.getRotation2d(),
+        new SwerveModulePosition[] {
+          m_frontLeft.getPosition(),
+          m_frontRight.getPosition(),
+          m_rearLeft.getPosition(),
+          m_rearRight.getPosition()
+        },
+        pose);
+    m_poseEstimatorWVision.resetPosition(
         m_gyro.getRotation2d(),
         new SwerveModulePosition[] {
           m_frontLeft.getPosition(),
@@ -225,8 +268,8 @@ public class DriveSubsystem extends SubsystemBase {
       boolean slowMode,
       Rotation2d targetHeading) {
     m_headingPID.setSetpoint(targetHeading.getDegrees());
-    double xerror = xTarget - getPose().getX();
-    double yerror = yTarget - getPose().getY();
+    double xerror = xTarget - getOdoPose().getX();
+    double yerror = yTarget - getOdoPose().getY();
     double xp = 5;
     double yp = 5;
     double xpower = xerror * xp;

@@ -1,4 +1,32 @@
-{"NetworkTables Info": {
-  "Connections": {"open": true},
-  "visible": true
-}}
+{
+  "NetworkTables": {
+    "Retained Values": {"open": false},
+    "transitory": {
+      "DriverStation": {"open": true},
+      "Telemetry": {
+        "Vision": {
+          "Pose2d##v_\/Telemetry\/Vision\/Pose": {
+            "Rotation2d##v_rotation": {"open": true},
+            "Translation2d##v_translation": {"open": true},
+            "open": true
+          },
+          "open": true
+        },
+        "open": true
+      },
+      "photonvision": {
+        "Limelight_3_Forward_Facing": {"open": true},
+        "open": true
+      }
+    },
+    "types": {"\/DriverStation": "DriverStation"}
+  },
+  "NetworkTables Info": {
+    "Connections": {"open": true},
+    "visible": true
+  },
+  "NetworkTables Settings": {
+    "mode": "Client",
+    "serverTeam": "9994"
+  }
+}
