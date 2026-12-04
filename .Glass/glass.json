@@ -1,19 +1,26 @@
 {
   "NetworkTables": {
+    "Persistent Values": {"open": false},
     "Retained Values": {"open": false},
     "transitory": {
       "Telemetry": {
-        "Vision": {
-          "Pose2d##v_\/Telemetry\/Vision\/Pose": {
-            "Rotation2d##v_rotation": {"open": true},
-            "Translation2d##v_translation": {"open": true},
-            "open": true
-          },
-          "Pose2d##v_\/Telemetry\/Vision\/pose": {
+        "Odometry": {
+          "Pose2d##v_\/Telemetry\/Odometry\/Pose": {
             "Translation2d##v_translation": {"open": true},
             "open": true
           },
           "open": true
+        },
+        "Vision": {
+          "Pose2d##v_\/Telemetry\/Vision\/Pose": {
+            "Rotation2d##v_rotation": {"open": true},
+            "Translation2d##v_translation": {"open": true}
+          },
+          "Pose2d##v_\/Telemetry\/Vision\/pose": {
+            "Rotation2d##v_rotation": {"open": true},
+            "Translation2d##v_translation": {"open": true},
+            "open": true
+          }
         },
         "open": true
       },

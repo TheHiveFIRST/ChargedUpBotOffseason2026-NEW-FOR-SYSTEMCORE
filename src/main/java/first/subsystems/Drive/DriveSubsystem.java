@@ -60,8 +60,12 @@ public class DriveSubsystem extends SubsystemBase {
 
   private final VisionSubsystem m_vision;
 
- private final TelemetryTable visionTelemetry =
+  private final TelemetryTable visionTelemetry =
     Telemetry.getTable("Vision");
+  private final TelemetryTable odometryTelemetry =
+    Telemetry.getTable("Odometry");
+  private final TelemetryTable odoPlusVisionTelemetry =
+    Telemetry.getTable("OdometryAndVision");
 
   // PoseEstimator combines wheel odometry with vision measurements
   private final SwerveDrivePoseEstimator m_poseEstimator =
@@ -133,17 +137,18 @@ public class DriveSubsystem extends SubsystemBase {
     
 
     // Vision telemetry
-    visionTelemetry.log(
-        "Has Estimate",
-        m_vision.hasVisionEstimate());
+    
 
     visionTelemetry.log(
         "Pose",
         m_vision.getLatestVisionPose());
 
-    visionTelemetry.log(
-        "CameraPresent?",
-        m_vision.getLatestVisionPose());
+    odometryTelemetry.log(
+        "Pose",
+        m_poseEstimator.getEstimatedPosition());
+    odoPlusVisionTelemetry.log(
+        "Pose", 
+      m_poseEstimatorWVision.getEstimatedPosition());
       
   }
 

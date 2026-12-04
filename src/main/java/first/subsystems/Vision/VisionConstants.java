@@ -16,12 +16,12 @@ public class VisionConstants {
 
     // Cam mounted facing forward, half a meter forward of center, half a meter up from center.
     public static final Transform3d kRobotToCam =
-            new Transform3d(new Translation3d(0, 0, 0.17), new Rotation3d(0, 0, 0));
+            new Transform3d(new Translation3d(0, 0, 0.17), new Rotation3d(0, 1.5 * (Math.PI/180), 0));
 
     // Replace with all 2026 tag IDs and Pose3d values from your 2026 field JSON
     public static final Map<Integer, Pose3d> kTagPoses = Map.of(
-            1, new Pose3d(new Translation3d(2, 0.2, 0.415), new Rotation3d(0, 0, Math.PI)),
-            2, new Pose3d(new Translation3d(2, 0.475, 0.495), new Rotation3d(0, 0, Math.PI))
+            9, new Pose3d(new Translation3d(1, -0.36, 0.42), new Rotation3d(0, 0, Math.PI))
+            
             // Add remaining tags here...
     );
 
