@@ -66,6 +66,8 @@ public class DriveSubsystem extends SubsystemBase {
     Telemetry.getTable("Odometry");
   private final TelemetryTable odoPlusVisionTelemetry =
     Telemetry.getTable("OdometryAndVision");
+  
+  private static Pose2d TargetPosition = new Pose2d(0, 0, new Rotation2d().fromDegrees(0));
 
   // PoseEstimator combines wheel odometry with vision measurements
   private final SwerveDrivePoseEstimator m_poseEstimator =
@@ -183,8 +185,8 @@ public class DriveSubsystem extends SubsystemBase {
    *
    * @return The pose.
    */
-  public Pose2d getOdoPose() {
-    return m_poseEstimator.getEstimatedPosition();
+  public Pose2d getPose() {
+    return m_poseEstimatorWVision.getEstimatedPosition();
   }
 
   public Pose2d getVisionOdoPose(){
@@ -265,6 +267,9 @@ public class DriveSubsystem extends SubsystemBase {
       drive(xSpeed, ySpeed, rot, fieldRelative, slowMode);
     }
   }
+  public void setTargetPos() {
+    TargetPosition = getPose();
+  }
 
   public void driveToPos(
       double xTarget,
@@ -273,8 +278,8 @@ public class DriveSubsystem extends SubsystemBase {
       boolean slowMode,
       Rotation2d targetHeading) {
     m_headingPID.setSetpoint(targetHeading.getDegrees());
-    double xerror = xTarget - getOdoPose().getX();
-    double yerror = yTarget - getOdoPose().getY();
+    double xerror = TargetPosition.getX() - getPose().getX();
+    double yerror = TargetPosition.getY() - getPose().getY();
     double xp = 5;
     double yp = 5;
     double xpower = xerror * xp;
@@ -286,7 +291,7 @@ public class DriveSubsystem extends SubsystemBase {
     m_headingPID.setTolerance(2);
     atHeading = m_headingPID.atSetpoint();
 
-    atPos = Math.sqrt((xerror * xerror + yerror * yerror)) < 0.03;
+    atPos = Math.sqrt((xerror * xerror + yerror * yerror)) < 0.01;
 
     if (atPos && atHeading) {
       setX();
