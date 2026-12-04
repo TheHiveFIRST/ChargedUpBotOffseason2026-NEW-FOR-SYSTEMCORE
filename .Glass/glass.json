@@ -2,7 +2,6 @@
   "NetworkTables": {
     "Retained Values": {"open": false},
     "transitory": {
-      "DriverStation": {"open": true},
       "Telemetry": {
         "Vision": {
           "Pose2d##v_\/Telemetry\/Vision\/Pose": {
@@ -10,14 +9,21 @@
             "Translation2d##v_translation": {"open": true},
             "open": true
           },
+          "Pose2d##v_\/Telemetry\/Vision\/pose": {
+            "Translation2d##v_translation": {"open": true},
+            "open": true
+          },
           "open": true
         },
         "open": true
       },
-      "photonvision": {
-        "Limelight_3_Forward_Facing": {"open": true},
+      "photonvision": {"Limelight_3_Forward_Facing": {
+        "Transform3d##v_\/photonvision\/Limelight_3_Forward_Facing\/targetPose": {
+          "Rotation3d##v_rotation": {"open": true},
+          "open": true
+        },
         "open": true
-      }
+      }}
     },
     "types": {"\/DriverStation": "DriverStation"}
   },
