@@ -44,4 +44,6 @@ public final class GeneralConstants {
   public static final class NeoMotorConstants {
     public static final double kFreeSpeedRpm = 5676;
   }
+
+  // Andy ant: "I saw Benny  the bee go looking for the diameter of the swerve wheels we're using, among other things."
 }

@@ -23,10 +23,15 @@ import org.wpilib.math.util.MathUtil;
  * (including subsystems, commands, and button mappings) should be declared here.
  */
 public class RobotContainer {
+/*
+Warning: do not change anything in this file, 
+other than to instanciate subsystem objects 
+and add button bindings/default commands for them.
+*/
+
   // The robot's subsystems
   private final DriveSubsystem m_robotDrive = new DriveSubsystem();
-  // private final RollerSubsystem m_rollerSubsystem = new RollerSubsystem();
-  // private final ElevatorSubsystem m_elevatorSubsystem = new ElevatorSubsystem();
+  //initialize any other subsystems here
 
   // The driver's controller
   private final CommandXboxController m_driverController =
@@ -34,29 +39,27 @@ public class RobotContainer {
 
   /** The container for the robot. Contains subsystems, OI devices, and commands. */
   public RobotContainer() {
+    //This is the constructor.
     // Configure the button bindings
     configureButtonBindings();
 
     // Configure default commands
-    m_robotDrive.setDefaultCommand(
-        // The left stick controls translation of the robot.
+    m_robotDrive.setDefaultCommand(m_robotDrive.driveCommand(
+         // The left stick controls translation of the robot.
         // Turning is controlled by the X axis of the right stick.
-        new RunCommand(
-            () ->
-                m_robotDrive.drive(
                     -MathUtil.applyDeadband(
-                        m_driverController.getLeftX(), OIConstants.kDriveDeadband),
+                        m_driverController.getLeftY(), OIConstants.kDriveDeadband),
                     -MathUtil.applyDeadband(
                         -m_driverController.getLeftY(), OIConstants.kDriveDeadband),
                     -MathUtil.applyDeadband(
                         m_driverController.getRightX(), OIConstants.kDriveDeadband),
                     true,
-                    true),
-            m_robotDrive));
-    // m_rollerSubsystem.setDefaultCommand(m_rollerSubsystem.RollerHoldCommand());
-    // m_elevatorSubsystem.setDefaultCommand(
-    //
-    // m_elevatorSubsystem.MoveElevatorToPositionCommand(ElevatorConstants.ELEVATOR_MIN_POSITION));
+                    true)
+            
+    );
+       
+    //Set default commands for other subsystems here
+
   }
 
   /**
@@ -67,68 +70,18 @@ public class RobotContainer {
    */
   private void configureButtonBindings() {
     // drive subsystem button bindings
-    m_driverController
-        .y()
-        .onTrue(new InstantCommand(() -> m_robotDrive.zeroHeading(), m_robotDrive));
-    m_driverController.x().whileTrue(new RunCommand(() -> m_robotDrive.setX(), m_robotDrive));
+    m_driverController.y().onTrue(m_robotDrive.zeroHeadingCommand());
+    m_driverController.x().whileTrue(m_robotDrive.setXCommand());
 
-    m_driverController
-        .rightStick()
-        .whileTrue(
-            new RunCommand(
-                () ->
-                    m_robotDrive.driveHeadingLock(
-                        -MathUtil.applyDeadband(
-                            m_driverController.getLeftX(), OIConstants.kDriveDeadband),
-                        -MathUtil.applyDeadband(
-                            -m_driverController.getLeftY(), OIConstants.kDriveDeadband),
-                        true,
-                        true,
-                        Rotation2d.fromDegrees(0)),
-                m_robotDrive));
+    //Put button bindings for commands for other subsystems here.
+    //Every loop of code, the command scheduler will check which buttons are pressed
+    //in ordder to determine which command to run for each subsystem
+    //if no buttons bound to a command for a subsystem are pressed, it runs the default command for tha subsystem
+    //You can bind commands from different subsystems to the same button
 
-    m_driverController
-        .dpadDown()
-        .whileTrue(
-            new RunCommand(
-                () -> m_robotDrive.driveToPos(0, 0, true, true, Rotation2d.fromDegrees(0)),
-                m_robotDrive));
-
-    m_driverController
-        .a()
-        .onTrue(
-            new InstantCommand(() -> m_robotDrive.resetOdometry(new Pose2d(0, 0, Rotation2d.fromDegrees(0))), m_robotDrive)
-        );
-
-    /*
-    // Roller subsystem button bindings
-    m_driverController.b().whileTrue(m_roller
     
-    Subsystem.RollerIntakeCommand());
-    m_driverController.leftTrigger(0.3).whileTrue(m_rollerSubsystem.RollerIntakeCommand());
 
-    // Elevator subsystem button bindings
-    m_driverController
-        .rightTrigger(0.3)
-        .whileTrue(
-            m_elevatorSubsystem.MoveElevatorToPositionCommand(
-                ElevatorConstants.ELEVATOR_HIGH_SCORING_POSITION));
-    m_driverController
-        .rightBumper()
-        .whileTrue(
-            m_elevatorSubsystem.MoveElevatorToPositionCommand(
-                ElevatorConstants.ELEVATOR_MID_SCORING_POSITION));
-    m_driverController
-        .leftBumper()
-        .whileTrue(
-            m_elevatorSubsystem.MoveElevatorToPositionCommand(
-                ElevatorConstants.ELEVATOR_LOW_SCORING_POSITION));
-    m_driverController
-        .leftTrigger(0.3)
-        .whileTrue(
-            m_elevatorSubsystem.MoveElevatorToPositionCommand(
-                ElevatorConstants.ELEVATOR_INTAKE_POSITION));
-    */
+    
   }
 
   /**

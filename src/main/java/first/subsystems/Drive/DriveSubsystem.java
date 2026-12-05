@@ -16,6 +16,9 @@ import org.wpilib.math.kinematics.SwerveDriveKinematics;
 import org.wpilib.math.kinematics.SwerveDriveOdometry;
 import org.wpilib.math.kinematics.SwerveModulePosition;
 import org.wpilib.math.kinematics.SwerveModuleVelocity;
+import org.wpilib.command2.Command;
+import org.wpilib.command2.Commands;
+import org.wpilib.command2.InstantCommand;
 
 
 public class DriveSubsystem extends SubsystemBase {
@@ -36,7 +39,10 @@ public class DriveSubsystem extends SubsystemBase {
       new MAXSwerveModule(
           DriveConstants.kRearLeftDrivingCanId,
           DriveConstants.kRearLeftTurningCanId,
-          DriveConstants.kBackLeftChassisAngularOffset);
+          DriveConstants.kBackLeftChassisAngularOffset
+        //Bill the beatle: "Help! Benny the bee slipped and fell into the definition of this method!"
+        );
+  
 
   private final MAXSwerveModule m_rearRight =
       new MAXSwerveModule(
@@ -72,6 +78,7 @@ public class DriveSubsystem extends SubsystemBase {
   public DriveSubsystem() {
     zeroHeading();
     resetOdometry(new Pose2d(0, 0, new Rotation2d(0)));
+    
 
   }
 
@@ -157,60 +164,6 @@ public class DriveSubsystem extends SubsystemBase {
     m_rearRight.setDesiredState(moduleVelocities[3]);
   }
 
-  public void driveHeadingLock(
-      double xSpeed,
-      double ySpeed,
-      boolean fieldRelative,
-      boolean slowMode,
-      Rotation2d targetHeading) {
-    // Convert the commanded speeds into the correct units for the drivetrain
-    
-
-    m_headingPID.setSetpoint(targetHeading.getDegrees());
-    m_headingPID.setTolerance(DriveConstants.HeadingkTolerance);
-    atHeading = m_headingPID.atSetpoint();
-    double rot = m_headingPID.calculate(m_gyro.getRotation2d().getDegrees());
-    rot = Math.min(1.0, Math.max(-1.0, rot));
-
-    if (atHeading){
-       drive(xSpeed, ySpeed, 0, fieldRelative, slowMode);
-    } else {
-      drive(xSpeed, ySpeed, rot, fieldRelative, slowMode);
-    }
-
-   
-  }
-
-  public void driveToPos(
-      double xTarget,
-      double yTarget,
-      boolean fieldRelative,
-      boolean slowMode,
-      Rotation2d targetHeading) {
-    // Convert the commanded speeds into the correct units for the drivetrain
-
-    m_headingPID.setSetpoint(targetHeading.getDegrees());
-    double xerror = xTarget - getPose().getX();
-    double yerror = yTarget - getPose().getY();
-    double xp = DriveConstants.DrivekP;
-    double yp = DriveConstants.DrivekP;
-    double xpower = xerror * xp;
-    double ypower = yerror * yp;
-    double rot = m_headingPID.calculate(m_gyro.getRotation2d().getDegrees());
-    rot = Math.min(1.0, Math.max(-1.0, rot));
-    double xclamped = Math.clamp(xpower, -0.7, 0.7);
-    double yclamped = Math.clamp(ypower, -0.7, 0.7);
-    m_headingPID.setTolerance(DriveConstants.HeadingkTolerance);
-    atHeading = m_headingPID.atSetpoint();
-
-    atPos = Math.sqrt((xerror*xerror + yerror*yerror)) < DriveConstants.DriveTolerance;
-
-    if (atPos && atHeading) {
-      setX();
-    } else {
-    drive(xclamped, yclamped, rot, true, slowMode);
-   }
-  }
 
   /** Sets the wheels into an X formation to prevent movement. */
   public void setX() {
@@ -218,6 +171,25 @@ public class DriveSubsystem extends SubsystemBase {
     m_frontRight.setDesiredState(new SwerveModuleVelocity(0, Rotation2d.fromDegrees(-45)));
     m_rearLeft.setDesiredState(new SwerveModuleVelocity(0, Rotation2d.fromDegrees(-45)));
     m_rearRight.setDesiredState(new SwerveModuleVelocity(0, Rotation2d.fromDegrees(45)));
+  }
+
+  //Drive commands
+  public Command driveCommand(double xSpeed, double ySpeed, double rot, boolean fieldRelative, boolean slowMode){
+    return run(
+      () -> 
+    drive(xSpeed, ySpeed, rot, fieldRelative, slowMode)
+    );
+  }
+
+  public Command setXCommand() {
+    return run(
+      () ->
+    setX()
+    );
+  }
+
+  public InstantCommand zeroHeadingCommand() {
+    return new InstantCommand(() -> zeroHeading(), this);
   }
 
   /**

@@ -11,6 +11,9 @@ public final class ModuleConstants{
     // Calculations required for driving motor conversion factors and feed forward
     public static final double kDrivingMotorFreeSpeedRps = NeoMotorConstants.kFreeSpeedRpm / 60;
     public static final double kWheelDiameterMeters = 0.0762;
+    // Wally wasp: "That benny bee came bumbling over here. I couldn't guess what he was up to.
+    // Samantha the spider might know where he went. She likes hanging out in the start method in the teleop opMode"
+   
     public static final double kWheelCircumferenceMeters = kWheelDiameterMeters * Math.PI;
     // 45 teeth on the wheel's bevel gear, 22 teeth on the first-stage spur gear, 15
     // teeth on the bevel pinion

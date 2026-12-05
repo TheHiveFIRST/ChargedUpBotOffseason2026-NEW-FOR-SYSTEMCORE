@@ -9,11 +9,15 @@ import org.wpilib.command2.SubsystemBase;
 import org.wpilib.hardware.bus.CANPort;
 
 public class RollerSubsystem extends SubsystemBase {
-  // The SparkMax motor controller for the roller mechanism
+  // This is how the motor is instanciated in code
   private final SparkMax m_rollerMotor;
 
   public RollerSubsystem() {
-    // Initialize the SparkMax motor controller on CAN port 0 with a brushless motor type
+    //This is the constructor for RollerSubsystem. 
+    //This runs once when the RollerSubsystem is instanciated for the first time, when you turn the robot on
+
+    // Initialize the SparkMax motor controller on the S0 can loop, 
+    // with the ID identified in RollerConstants and a brushless motor type
     m_rollerMotor =
         new SparkMax(CANPort.CAN_S0, RollerConstants.kRollerMotorPort, MotorType.kBrushless);
     m_rollerMotor.configure(
@@ -22,60 +26,34 @@ public class RollerSubsystem extends SubsystemBase {
         PersistMode.kPersistParameters);
   }
 
+  //These are the methods contained withing RollerSubsystem.
+
   public void setRollerSpeed(double speed) {
-    // Set the speed of the roller motor
+    // Set the speed of the roller motor to a value that is passed in. it can be anywhere from -1 to 1.
     m_rollerMotor.setThrottle(speed);
   }
 
-  // Stop the roller motor
-  public void stopRoller() {
-    // Stop the roller motor
-    m_rollerMotor.setThrottle(0);
-  }
-
-  // run the rollers inward to intake the game piece
+  // Run the rollers inward to intake the game piece
   public void Intake() {
-    // Set the roller motor to intake speed
-    m_rollerMotor.setThrottle(RollerConstants.kRollerIntakeSpeed); // Adjust the speed as necessary
-  }
+    // Write code here to set the roller motor to intake speed defined in RollerConstants.
+   }
 
-  // run the rollers outward to eject the game piece
-  public void Outtake() {
-    // Set the roller motor to outtake speed
-    m_rollerMotor.setThrottle(RollerConstants.kRollerOuttakeSpeed); // Adjust the speed as necessary
-  }
+  // Write the rest of the methods here. 
+  // The RollerSubsystem should be able to intake, outtake, hold a game peice by spinning inwards at a low power, 
+  // stop, and do 1 other function of your own design
 
-  // run the rollers inward at a slow speed to hold the game piece in place
-  public void Hold() {
-    // Set the roller motor to holding speed
-    m_rollerMotor.setThrottle(RollerConstants.kRollerHoldSpeed); // Adjust the speed as necessary
-  }
 
-  public Command RollerIntakeCommand() {
+  
+//Comands
+  
+//Command that makes the rollerSubsystem intake. Only the run/execute method is defined here.
+public Command RollerIntakeCommand() {
     return run(
         () -> {
           Intake();
         });
   }
 
-  public Command RollerOuttakeCommand() {
-    return run(
-        () -> {
-          Outtake();
-        });
-  }
-
-  public Command RollerStopCommand() {
-    return run(
-        () -> {
-          stopRoller();
-        });
-  }
-
-  public Command RollerHoldCommand() {
-    return run(
-        () -> {
-          Hold();
-        });
-  }
+  //Write the rest of the commands here. there should be a command for each method.
+  //When finished, go to robotContainer to make an instance of rollerSubsystem and integrate it.
 }

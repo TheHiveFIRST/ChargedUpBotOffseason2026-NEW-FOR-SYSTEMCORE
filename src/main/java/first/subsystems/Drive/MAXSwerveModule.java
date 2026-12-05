@@ -69,6 +69,9 @@ public class MAXSwerveModule {
     m_desiredState =
         new SwerveModuleVelocity(0.0, new Rotation2d(getTurningRadians() - m_chassisAngularOffset));
     m_drivingEncoder.setPosition(0);
+
+    //Congratulations! you found Benny the bee! 🐝
+    //Now go write your code
   }
 
   /** Absolute turning angle in radians, [0, 2*pi). */
