@@ -4,7 +4,12 @@
 
 package first.subsystems.Drive;
 
+import com.pathplanner.lib.auto.AutoBuilder;
+import com.pathplanner.lib.config.PIDConstants;
+import com.pathplanner.lib.config.RobotConfig;
+import com.pathplanner.lib.controllers.PPHolonomicDriveController;
 import org.wpilib.command2.SubsystemBase;
+import org.wpilib.driverstation.MatchState;
 import org.wpilib.hardware.imu.OnboardIMU;
 import org.wpilib.math.controller.PIDController;
 import org.wpilib.math.estimator.SwerveDrivePoseEstimator;
@@ -105,6 +110,30 @@ public class DriveSubsystem extends SubsystemBase {
         }
     );
 
+    // Configure PathPlanner's AutoBuilder last, after everything it depends on exists.
+    try {
+      RobotConfig config = RobotConfig.fromGUISettings();
+
+      AutoBuilder.configure(
+          this::getPose, // Robot pose supplier
+          this::resetOdometry, // Called at the start of an auto with a starting pose
+          this::getRobotRelativeVelocities, // MUST be robot relative
+          (velocities, feedforwards) -> driveRobotRelative(velocities),
+          new PPHolonomicDriveController(
+              new PIDConstants(5.0, 0.0, 0.0), // Translation PID
+              new PIDConstants(5.0, 0.0, 0.0)), // Rotation PID
+          config,
+          // Flip paths for the red alliance. Compared by name so it doesn't depend on the
+          // enum constant style (Red vs RED).
+          () ->
+              MatchState.getAlliance()
+                  .map(a -> a.name().equalsIgnoreCase("red"))
+                  .orElse(false),
+          this);
+    } catch (Exception e) {
+      // Usually a missing or invalid deploy/pathplanner/settings.json
+      e.printStackTrace();
+    }
   }
 
   @Override
@@ -247,6 +276,21 @@ public class DriveSubsystem extends SubsystemBase {
     m_frontRight.setDesiredState(moduleVelocities[1]);
     m_rearLeft.setDesiredState(moduleVelocities[2]);
     m_rearRight.setDesiredState(moduleVelocities[3]);
+  }
+
+  /** Robot-relative chassis velocities (m/s, rad/s), as PathPlanner needs them. */
+  public ChassisVelocities getRobotRelativeVelocities() {
+    return DriveConstants.kDriveKinematics.toChassisVelocities(
+        m_frontLeft.getState(),
+        m_frontRight.getState(),
+        m_rearLeft.getState(),
+        m_rearRight.getState());
+  }
+
+  /** Drives from robot-relative velocities in m/s and rad/s (not normalized like drive()). */
+  public void driveRobotRelative(ChassisVelocities velocities) {
+    // setModuleStates already desaturates and sends each module its target.
+    setModuleStates(DriveConstants.kDriveKinematics.toSwerveModuleVelocities(velocities));
   }
 
   public void driveHeadingLock(
