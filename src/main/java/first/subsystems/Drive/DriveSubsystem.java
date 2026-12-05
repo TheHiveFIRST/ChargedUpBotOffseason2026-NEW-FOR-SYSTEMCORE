@@ -291,7 +291,7 @@ public class DriveSubsystem extends SubsystemBase {
     m_headingPID.setTolerance(2);
     atHeading = m_headingPID.atSetpoint();
 
-    atPos = Math.sqrt((xerror * xerror + yerror * yerror)) < 0.01;
+    atPos = Math.sqrt((xerror * xerror + yerror * yerror)) < 0.03;
 
     if (atPos && atHeading) {
       setX();
