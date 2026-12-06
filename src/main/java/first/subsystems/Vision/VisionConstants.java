@@ -20,8 +20,8 @@ public class VisionConstants {
 
     // Replace with all 2026 tag IDs and Pose3d values from your 2026 field JSON
     public static final Map<Integer, Pose3d> kTagPoses = Map.of(
-            9, new Pose3d(new Translation3d(1, -0.36, 0.42), new Rotation3d(0, 0, Math.PI)),
-            10, new Pose3d(new Translation3d(1, (-0.742), (0.42+0.101)), new Rotation3d(0, 0, Math.PI))
+            15, new Pose3d(new Translation3d(16.532961, 4.3235626, 0.55245), new Rotation3d(0, 0, Math.PI)),
+            16, new Pose3d(new Translation3d(16.532961, (3.8917626), 0.55245), new Rotation3d(0, 0, Math.PI))
             
             // Add remaining tags here...
     );
