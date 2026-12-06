@@ -6,6 +6,7 @@ package first.robot;
 
 import first.robot.GeneralConstants.OIConstants;
 import first.subsystems.Drive.DriveSubsystem;
+import first.subsystems.RollerSubsystem.RollerSubsystem;
 
 import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.command2.InstantCommand;
@@ -25,7 +26,7 @@ import org.wpilib.math.util.MathUtil;
 public class RobotContainer {
   // The robot's subsystems
   private final DriveSubsystem m_robotDrive = new DriveSubsystem();
-  // private final RollerSubsystem m_rollerSubsystem = new RollerSubsystem();
+  private final RollerSubsystem m_rollerSubsystem = new RollerSubsystem();
   // private final ElevatorSubsystem m_elevatorSubsystem = new ElevatorSubsystem();
 
   // The driver's controller
@@ -45,15 +46,15 @@ public class RobotContainer {
             () ->
                 m_robotDrive.drive(
                     -MathUtil.applyDeadband(
-                        m_driverController.getLeftX(), OIConstants.kDriveDeadband),
+                        m_driverController.getLeftY(), OIConstants.kDriveDeadband),
                     -MathUtil.applyDeadband(
-                        -m_driverController.getLeftY(), OIConstants.kDriveDeadband),
+                        m_driverController.getLeftX(), OIConstants.kDriveDeadband),
                     -MathUtil.applyDeadband(
                         m_driverController.getRightX(), OIConstants.kDriveDeadband),
                     true,
                     true),
             m_robotDrive));
-    // m_rollerSubsystem.setDefaultCommand(m_rollerSubsystem.RollerHoldCommand());
+    m_rollerSubsystem.setDefaultCommand(m_rollerSubsystem.RollerHoldCommand());
     // m_elevatorSubsystem.setDefaultCommand(
     //
     // m_elevatorSubsystem.MoveElevatorToPositionCommand(ElevatorConstants.ELEVATOR_MIN_POSITION));
@@ -79,9 +80,9 @@ public class RobotContainer {
                 () ->
                     m_robotDrive.driveHeadingLock(
                         -MathUtil.applyDeadband(
-                            m_driverController.getLeftX(), OIConstants.kDriveDeadband),
+                            m_driverController.getLeftY(), OIConstants.kDriveDeadband),
                         -MathUtil.applyDeadband(
-                            -m_driverController.getLeftY(), OIConstants.kDriveDeadband),
+                            m_driverController.getLeftX(), OIConstants.kDriveDeadband),
                         true,
                         true,
                         Rotation2d.fromDegrees(0)),
@@ -100,12 +101,11 @@ public class RobotContainer {
             new InstantCommand(() -> m_robotDrive.resetOdometry(new Pose2d(0, 0, Rotation2d.fromDegrees(0))), m_robotDrive)
         );
 
-    /*
-    // Roller subsystem button bindings
-    m_driverController.b().whileTrue(m_roller
     
-    Subsystem.RollerIntakeCommand());
+    // Roller subsystem button bindings
+    m_driverController.b().whileTrue(m_rollerSubsystem.RollerOuttakeCommand());
     m_driverController.leftTrigger(0.3).whileTrue(m_rollerSubsystem.RollerIntakeCommand());
+    /* 
 
     // Elevator subsystem button bindings
     m_driverController
