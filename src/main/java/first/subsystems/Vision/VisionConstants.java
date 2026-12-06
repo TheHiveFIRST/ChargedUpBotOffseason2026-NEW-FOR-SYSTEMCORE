@@ -12,7 +12,7 @@ import org.wpilib.math.numbers.N1;
 import org.wpilib.math.numbers.N3;
 
 public class VisionConstants {
-    public static final String kCameraName = "Limelight_3_Forward_Facing";
+    public static final String kCameraName = "photonvision";
 
     // Cam mounted facing forward, half a meter forward of center, half a meter up from center.
     public static final Transform3d kRobotToCam =
