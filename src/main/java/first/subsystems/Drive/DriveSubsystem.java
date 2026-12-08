@@ -324,18 +324,29 @@ public class DriveSubsystem extends SubsystemBase {
     m_headingPID.setSetpoint(targetHeading.getDegrees());
     double xerror = TargetPosition.getX() - getPose().getX();
     double yerror = TargetPosition.getY() - getPose().getY();
-    double xp = 5;
-    double yp = 5;
-    double xpower = xerror * xp;
-    double ypower = yerror * yp;
+    double derror = Math.hypot(xerror, yerror);
+    //double xp = 5;
+    //ouble yp = 5;
+    double dp = 5;
+    //double xpower = xerror * xp;
+    //double ypower = yerror * yp;
+    double dpower = derror * dp;
+    double dclamped =Math.clamp(dpower, -1.0, 1.0);
     double rot = m_headingPID.calculate(m_gyro.getRotation2d().getDegrees());
     rot = Math.min(1.0, Math.max(-1.0, rot));
-    double xclamped = Math.clamp(xpower, -1.0, 1.0);
-    double yclamped = Math.clamp(ypower, -1.0, 1.0);
+    double xclamped;// = Math.clamp(xpower, -1.0, 1.0);
+    double yclamped;// = Math.clamp(ypower, -1.0, 1.0);
     m_headingPID.setTolerance(2);
     atHeading = m_headingPID.atSetpoint();
 
     atPos = Math.sqrt((xerror * xerror + yerror * yerror)) < 0.03;
+    if (atPos) {
+      xclamped = dclamped * (xerror / derror);
+      yclamped = dclamped * (yerror / derror);
+    } else {
+      xclamped = 0;
+      yclamped = 0;
+    }
 
     if (atPos && atHeading) {
       setX();
