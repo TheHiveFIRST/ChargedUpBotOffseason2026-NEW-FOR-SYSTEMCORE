@@ -24,7 +24,7 @@ public class VisionConstants {
             16, new Pose3d(new Translation3d(16.532961, (3.8917626), 0.55245), new Rotation3d(0, 0, Math.PI))
             
             // Add remaining tags here...
-    );
+    ); 
 
     public static Optional<Pose3d> getTagPose(int tagId) {
         return Optional.ofNullable(kTagPoses.get(tagId));

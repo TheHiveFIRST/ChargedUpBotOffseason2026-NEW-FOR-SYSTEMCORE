@@ -71,6 +71,8 @@ public class DriveSubsystem extends SubsystemBase {
     Telemetry.getTable("Odometry");
   private final TelemetryTable odoPlusVisionTelemetry =
     Telemetry.getTable("OdometryAndVision");
+  private final TelemetryTable AutoAlignTelemetry =
+    Telemetry.getTable("AutoAlign");
   
   private static Pose2d TargetPosition = new Pose2d(0, 0, new Rotation2d().fromDegrees(0));
 
@@ -339,8 +341,8 @@ public class DriveSubsystem extends SubsystemBase {
     m_headingPID.setTolerance(2);
     atHeading = m_headingPID.atSetpoint();
 
-    atPos = Math.sqrt((xerror * xerror + yerror * yerror)) < 0.03;
-    if (atPos) {
+    atPos = Math.sqrt((xerror * xerror + yerror * yerror)) < 0.01;
+    if (!atPos) {
       xclamped = dclamped * (xerror / derror);
       yclamped = dclamped * (yerror / derror);
     } else {
