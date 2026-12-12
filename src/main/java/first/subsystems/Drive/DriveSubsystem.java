@@ -122,8 +122,8 @@ public class DriveSubsystem extends SubsystemBase {
           this::getRobotRelativeVelocities, // MUST be robot relative
           (velocities, feedforwards) -> driveRobotRelative(velocities),
           new PPHolonomicDriveController(
-              new PIDConstants(5.0, 0.0, 0.0), // Translation PID
-              new PIDConstants(5.0, 0.0, 0.0)), // Rotation PID
+              new PIDConstants(0.01, 0.0, 0.0), // Translation PID
+              new PIDConstants(0.01, 0.0, 0.0)), // Rotation PID
           config,
           // Flip paths for the red alliance. Compared by name so it doesn't depend on the
           // enum constant style (Red vs RED).
