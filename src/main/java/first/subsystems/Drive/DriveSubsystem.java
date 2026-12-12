@@ -71,8 +71,8 @@ public class DriveSubsystem extends SubsystemBase {
     Telemetry.getTable("Odometry");
   private final TelemetryTable odoPlusVisionTelemetry =
     Telemetry.getTable("OdometryAndVision");
-  private final TelemetryTable AutoAlignTelemetry =
-    Telemetry.getTable("AutoAlign");
+  private final TelemetryTable PathplannerTelemetry =
+    Telemetry.getTable("pathplanner");
   
   private static Pose2d TargetPosition = new Pose2d(0, 0, new Rotation2d().fromDegrees(0));
 
@@ -122,8 +122,8 @@ public class DriveSubsystem extends SubsystemBase {
           this::getRobotRelativeVelocities, // MUST be robot relative
           (velocities, feedforwards) -> driveRobotRelative(velocities),
           new PPHolonomicDriveController(
-              new PIDConstants(0.01, 0.0, 0.0), // Translation PID
-              new PIDConstants(0.01, 0.0, 0.0)), // Rotation PID
+              new PIDConstants(10, 0.0, 0.0), // Translation PID
+              new PIDConstants(10, 0.0, 0.0)), // Rotation PID
           config,
           // Flip paths for the red alliance. Compared by name so it doesn't depend on the
           // enum constant style (Red vs RED).
@@ -182,6 +182,11 @@ public class DriveSubsystem extends SubsystemBase {
     odoPlusVisionTelemetry.log(
         "Pose", 
       m_poseEstimatorWVision.getEstimatedPosition());
+    PathplannerTelemetry.log( "pathPose",
+      AutoBuilder.getCurrentPose()
+      );
+
+    
       
   }
 
@@ -218,6 +223,8 @@ public class DriveSubsystem extends SubsystemBase {
    */
   public Pose2d getPose() {
     return m_poseEstimatorWVision.getEstimatedPosition();
+    //return m_vision.getLatestVisionPose();
+    //return TargetPosition;
   }
 
   public Pose2d getVisionOdoPose(){

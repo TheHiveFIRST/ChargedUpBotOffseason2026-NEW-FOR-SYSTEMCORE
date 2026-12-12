@@ -14,6 +14,6 @@ import org.wpilib.opmode.Autonomous;
 @Autonomous(name = "Drive Forward + Turn", group = "PathPlanner")
 public class DriveForwardTurnAuto extends PathPlannerAutoOpMode {
   public DriveForwardTurnAuto(Robot robot) {
-    super(robot, "New auto");
+    super(robot, "New Auto");
   }
 }
