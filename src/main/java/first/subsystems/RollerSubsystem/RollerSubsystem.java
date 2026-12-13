@@ -1,8 +1,11 @@
-package first.subsystems.RollerSubsystem;
+package RollerSubsystem;
 
 import com.revrobotics.PersistMode;
 import com.revrobotics.ResetMode;
 import com.revrobotics.spark.SparkLowLevel.MotorType;
+
+import first.subsystems.RollerSubsystem.RollerConstants;
+
 import com.revrobotics.spark.SparkMax;
 import org.wpilib.command2.Command;
 import org.wpilib.command2.SubsystemBase;
@@ -36,14 +39,23 @@ public class RollerSubsystem extends SubsystemBase {
   // Run the rollers inward to intake the game piece
   public void Intake() {
     // Write code here to set the roller motor to intake speed defined in RollerConstants.
+    setRollerSpeed(RollerConstants.kIntakeSpeed);
    }
-
+   public void Outtake() {
+    setRollerSpeed(RollerConstants.kOuttakeSpeed);
+   }
+   public void Hold() {
+    setRollerSpeed(RollerConstants.kSlowIntakeSpeed);
+   }
+   public void Stop() {
+    setRollerSpeed(0);
+   }
+   public void TurboOuttake() {
+    setRollerSpeed(RollerConstants.kTurboOuttake);
+   }
   // Write the rest of the methods here. 
   // The RollerSubsystem should be able to intake, outtake, hold a game peice by spinning inwards at a low power, 
   // stop, and do 1 other function of your own design
-
-
-  
 //Comands
   
 //Command that makes the rollerSubsystem intake. Only the run/execute method is defined here.
@@ -51,6 +63,34 @@ public Command RollerIntakeCommand() {
     return run(
         () -> {
           Intake();
+        });
+  }
+
+public Command RollerOuttakeCommand() {
+    return run(
+        () -> {
+          Outtake();
+        });
+  }
+
+  public Command RollerHoldCommand() {
+    return run(
+        () -> {
+          Hold();
+        });
+  }
+
+  public Command RollerStopCommand() {
+    return run(
+        () -> {
+          Stop();
+        });
+  }
+
+  public Command RollerTurboOuttakeCommand() {
+    return run(
+        () -> {
+          TurboOuttake();
         });
   }
 
