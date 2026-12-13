@@ -6,6 +6,7 @@ package first.robot;
 
 import first.robot.GeneralConstants.OIConstants;
 import first.subsystems.Drive.DriveSubsystem;
+import first.subsystems.RollerSubsystem.RollerSubsystem;
 
 import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.command2.InstantCommand;
@@ -31,6 +32,7 @@ and add button bindings/default commands for them.
 
   // The robot's subsystems
   private final DriveSubsystem m_robotDrive = new DriveSubsystem();
+  private final RollerSubsystem m_RollerSubsystem = new RollerSubsystem();
   //initialize any other subsystems here
 
   // The driver's controller
@@ -59,7 +61,7 @@ and add button bindings/default commands for them.
     );
        
     //Set default commands for other subsystems here
-
+    m_RollerSubsystem.setDefaultCommand(m_RollerSubsystem.RollerStopCommand());
   }
 
   /**
@@ -72,10 +74,13 @@ and add button bindings/default commands for them.
     // drive subsystem button bindings
     m_driverController.y().onTrue(m_robotDrive.zeroHeadingCommand());
     m_driverController.x().whileTrue(m_robotDrive.setXCommand());
-
+    m_driverController.a().whileTrue(m_RollerSubsystem.RollerIntakeCommand());
+    m_driverController.b().whileTrue(m_RollerSubsystem.RollerOuttakeCommand());
+    m_driverController.leftTrigger().whileTrue(m_RollerSubsystem.RollerHoldCommand());
+    m_driverController.rightTrigger().whileTrue(m_RollerSubsystem.RollerTurboOuttakeCommand());
     //Put button bindings for commands for other subsystems here.
     //Every loop of code, the command scheduler will check which buttons are pressed
-    //in ordder to determine which command to run for each subsystem
+    //in order to determine which command to run for each subsystem
     //if no buttons bound to a command for a subsystem are pressed, it runs the default command for tha subsystem
     //You can bind commands from different subsystems to the same button
 
