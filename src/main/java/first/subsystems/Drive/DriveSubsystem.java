@@ -22,6 +22,7 @@ import org.wpilib.math.kinematics.SwerveModuleVelocity;
 import org.wpilib.math.linalg.Matrix;
 import org.wpilib.math.numbers.N1;
 import org.wpilib.math.numbers.N3;
+import org.wpilib.math.util.MathUtil;
 import org.wpilib.telemetry.Telemetry;
 import org.wpilib.telemetry.TelemetryTable;
 
@@ -62,7 +63,7 @@ public class DriveSubsystem extends SubsystemBase {
 
   public static boolean atPos = false;
   public static boolean atHeading = false;
-
+  
   private final VisionSubsystem m_vision;
 
   private final TelemetryTable visionTelemetry =
@@ -73,6 +74,8 @@ public class DriveSubsystem extends SubsystemBase {
     Telemetry.getTable("OdometryAndVision");
   private final TelemetryTable PathplannerTelemetry =
     Telemetry.getTable("pathplanner");
+  private final TelemetryTable imuTelemetry =
+    Telemetry.getTable("imu");
   
   private static Pose2d TargetPosition = new Pose2d(0, 0, new Rotation2d().fromDegrees(0));
 
@@ -122,8 +125,8 @@ public class DriveSubsystem extends SubsystemBase {
           this::getRobotRelativeVelocities, // MUST be robot relative
           (velocities, feedforwards) -> driveRobotRelative(velocities),
           new PPHolonomicDriveController(
-              new PIDConstants(5, 0.0, 0.0), // Translation PID
-              new PIDConstants(5, 0.0, 0.0)), // Rotation PID
+              new PIDConstants(2, 0.0, 0.0), // Translation PID
+              new PIDConstants(1, 0.0, 0.0)), // Rotation PID
           config,
           // Flip paths for the red alliance. Compared by name so it doesn't depend on the
           // enum constant style (Red vs RED).
@@ -185,6 +188,9 @@ public class DriveSubsystem extends SubsystemBase {
     PathplannerTelemetry.log( "pathPose",
       AutoBuilder.getCurrentPose()
       );
+
+    imuTelemetry.log("roll", m_gyro.getAngleX());
+    imuTelemetry.log("pitch", m_gyro.getAngleY());
 
     
       
@@ -264,6 +270,26 @@ public class DriveSubsystem extends SubsystemBase {
       ySpeed *= DriveConstants.kSlowModeMultiplier;
       rot *= DriveConstants.kSlowModeMultiplier;
     }
+    //Tip correction
+    double Pitch = m_gyro.getAngleX();
+    double Roll = m_gyro.getAngleY();
+    //Because the systemcore is upside down on our robot, the roll is inverted, so we need to adjust it
+    double AdjustedRoll;
+    if (Roll > 0) {
+      AdjustedRoll = Roll-Math.PI;
+    } else {
+      AdjustedRoll = Roll+Math.PI;
+    }
+    
+    
+    double PitchCorrection = Pitch * DriveConstants.kPitchCorrectionMultiplier;
+    double RollCorrection = AdjustedRoll * DriveConstants.kPitchCorrectionMultiplier;
+
+    PitchCorrection = MathUtil.applyDeadband(PitchCorrection, 0.25);
+    //since an increase in roll tips the robot in the direction that y decreases, we subtract the roll correction from ySpeed
+    RollCorrection = MathUtil.applyDeadband(RollCorrection, 0.25);
+
+
     double xSpeedDelivered = xSpeed * DriveConstants.kMaxSpeedMetersPerSecond;
     double ySpeedDelivered = ySpeed * DriveConstants.kMaxSpeedMetersPerSecond;
     double rotDelivered = rot * DriveConstants.kMaxAngularSpeed;
@@ -273,10 +299,19 @@ public class DriveSubsystem extends SubsystemBase {
 
     if (fieldRelative) {
       velocities = velocities.toRobotRelative(m_gyro.getRotation2d());
+      
     }
 
+    //since the IMU pitch and roll measurements are robot relative, 
+    // we have to apply the antitip corrections after the 
+    // field centric inputs are converted to robot centric
+    ChassisVelocities antiTipVelocities 
+      = new ChassisVelocities(velocities.vx - RollCorrection, 
+        velocities.vy + PitchCorrection, 
+        velocities.omega);
+
     SwerveModuleVelocity[] moduleVelocities =
-        DriveConstants.kDriveKinematics.toSwerveModuleVelocities(velocities);
+        DriveConstants.kDriveKinematics.toSwerveModuleVelocities(antiTipVelocities);
     moduleVelocities =
         SwerveDriveKinematics.desaturateWheelVelocities(
             moduleVelocities, DriveConstants.kMaxSpeedMetersPerSecond);
@@ -394,7 +429,10 @@ public class DriveSubsystem extends SubsystemBase {
   /** Zeroes the heading of the robot. */
   public void zeroHeading() {
     m_gyro.resetYaw();
+    
   }
+
+  
 
   /** Returns the heading of the robot in degrees, from -180 to 180. */
   public double getHeading() {

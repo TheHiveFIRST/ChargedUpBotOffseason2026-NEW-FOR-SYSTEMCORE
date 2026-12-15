@@ -44,4 +44,6 @@ public final class DriveConstants {
     public static final int kRearRightTurningCanId = 5;
 
     public static final boolean kGyroReversed = false;
+
+    public static double kPitchCorrectionMultiplier = 5.0; // Multiplier for pitch correction in drive control
   }

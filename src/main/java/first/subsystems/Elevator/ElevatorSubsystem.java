@@ -52,6 +52,8 @@ public class ElevatorSubsystem extends SubsystemBase {
 
     m_elevatorEncoder = m_elevatorMotorLeader.getEncoder();
     m_elevatorEncoder.setPosition(m_currentPosition);
+
+    
   }
 
   // Set the target position for the elevator
