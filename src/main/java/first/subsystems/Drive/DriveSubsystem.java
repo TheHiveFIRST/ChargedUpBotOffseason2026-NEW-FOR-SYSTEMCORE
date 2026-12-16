@@ -282,13 +282,24 @@ public class DriveSubsystem extends SubsystemBase {
     }
     
     
-    double PitchCorrection = Pitch * DriveConstants.kPitchCorrectionMultiplier;
-    double RollCorrection = AdjustedRoll * DriveConstants.kPitchCorrectionMultiplier;
+    double PitchCorrection;
+    double RollCorrection;
 
-    PitchCorrection = MathUtil.applyDeadband(PitchCorrection, 0.25);
-    //since an increase in roll tips the robot in the direction that y decreases, we subtract the roll correction from ySpeed
-    RollCorrection = MathUtil.applyDeadband(RollCorrection, 0.25);
+    //drives at full power if the robot crosses a certain pitch or roll threshold, to prevent tipping over. 
+    //it is set to twice the max speed so that it will still drive at max power even if the joystick inputs are opposing it.
 
+    if (Pitch < DriveConstants.kPitchPositiveThreshold && Pitch > DriveConstants.kPitchNegativeThreshold) {
+      PitchCorrection = 0; 
+    } else {
+      PitchCorrection = 2 * Math.signum(Pitch) * DriveConstants.kMaxSpeedMetersPerSecond;
+    }
+
+    if (AdjustedRoll < DriveConstants.kRollPositiveThreshold && AdjustedRoll > DriveConstants.kRollNegativeThreshold) {
+      RollCorrection = 0;
+    } else {
+      RollCorrection = 2 * Math.signum(AdjustedRoll)* DriveConstants.kMaxSpeedMetersPerSecond;
+    }
+  //6ish degrees of deadband
 
     double xSpeedDelivered = xSpeed * DriveConstants.kMaxSpeedMetersPerSecond;
     double ySpeedDelivered = ySpeed * DriveConstants.kMaxSpeedMetersPerSecond;

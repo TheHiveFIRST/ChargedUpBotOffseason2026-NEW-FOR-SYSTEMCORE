@@ -45,5 +45,8 @@ public final class DriveConstants {
 
     public static final boolean kGyroReversed = false;
 
-    public static double kPitchCorrectionMultiplier = 5.0; // Multiplier for pitch correction in drive control
+    public static final double kPitchPositiveThreshold = 0.1; // Threshold for positive pitch correction (robot tilting forward)
+    public static final double kPitchNegativeThreshold = -0.05; // Threshold for negative pitch (robot tilting backward)
+    public static final double kRollPositiveThreshold = 0.1; // Threshold for positive roll correction (robot tilting to the right)
+    public static final double kRollNegativeThreshold = -0.05; // Threshold for negative roll (robot tilting to the left)
   }
