@@ -45,8 +45,10 @@ public final class DriveConstants {
 
     public static final boolean kGyroReversed = false;
 
-    public static final double kPitchPositiveThreshold = 0.1; // Threshold for positive pitch correction (robot tilting forward)
-    public static final double kPitchNegativeThreshold = -0.05; // Threshold for negative pitch (robot tilting backward)
-    public static final double kRollPositiveThreshold = 0.1; // Threshold for positive roll correction (robot tilting to the right)
-    public static final double kRollNegativeThreshold = -0.05; // Threshold for negative roll (robot tilting to the left)
+
+            //TODO: notate which of these corresponds to whihc direction robot tilts in, and tune them
+    public static final double kPitchPositiveThreshold = 0.05; // Threshold for positive pitch correction 
+    public static final double kPitchNegativeThreshold = -0.05; // Threshold for negative pitch
+    public static final double kRollPositiveThreshold = 0.05; // Threshold for positive roll correction
+    public static final double kRollNegativeThreshold = -0.05; // Threshold for negative roll
   }
