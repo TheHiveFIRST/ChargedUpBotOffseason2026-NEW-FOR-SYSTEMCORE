@@ -70,6 +70,16 @@ public class MAXSwerveModule {
         new SwerveModuleVelocity(0.0, new Rotation2d(getTurningRadians() - m_chassisAngularOffset));
     m_drivingEncoder.setPosition(0);
   }
+//************** TESTING PURPOSES ONLY. REMOVE FOR DEPLOYMENT **************
+  public SparkMax getDrivingSpark() {
+    return m_drivingSpark;
+  }
+
+  public SparkMax getTurningSpark() {
+    return m_turningSpark;
+  }
+//**************************************************************************
+
 
   /** Absolute turning angle in radians, [0, 2*pi). */
   private double getTurningRadians() {

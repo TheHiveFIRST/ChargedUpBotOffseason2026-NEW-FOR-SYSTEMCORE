@@ -26,6 +26,7 @@ import org.wpilib.math.util.MathUtil;
 import org.wpilib.telemetry.Telemetry;
 import org.wpilib.telemetry.TelemetryTable;
 
+import first.subsystems.Drive.SysId.Drivetrain_SysId;
 import first.subsystems.Vision.VisionSubsystem;
 
 public class DriveSubsystem extends SubsystemBase {
@@ -53,6 +54,15 @@ public class DriveSubsystem extends SubsystemBase {
           DriveConstants.kRearRightDrivingCanId,
           DriveConstants.kRearRightTurningCanId,
           DriveConstants.kBackRightChassisAngularOffset);
+
+
+  private final Drivetrain_SysId m_sysId = new Drivetrain_SysId(
+      m_frontLeft.getDrivingSpark(),
+      m_rearLeft.getDrivingSpark(),
+      m_frontRight.getDrivingSpark(),
+      m_rearRight.getDrivingSpark(),
+      this
+  );
 
   public static boolean isSlowMode = false;
 
