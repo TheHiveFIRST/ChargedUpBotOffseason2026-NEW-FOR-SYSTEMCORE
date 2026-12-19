@@ -273,6 +273,21 @@ public class DriveSubsystem extends SubsystemBase {
         pose);
   }
 
+  public void quasistaticForward() {
+    m_sysId.quasistaticForward();
+  }
+  public void quasistaticReverse() {
+    m_sysId.quasistaticReverse();
+  }
+
+  public void dynamicForward() {
+    m_sysId.dynamicForward();
+  }
+  public void dynamicReverse() {
+    m_sysId.dynamicReverse();
+  }
+
+
   public void drive(
       double xSpeed, double ySpeed, double rot, boolean fieldRelative, boolean slowMode) {
     if (slowMode) {

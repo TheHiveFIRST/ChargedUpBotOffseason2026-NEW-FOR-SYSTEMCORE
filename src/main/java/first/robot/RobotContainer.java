@@ -29,7 +29,7 @@ public class RobotContainer {
   private final VisionSubsystem m_vision = new VisionSubsystem(m_robotDrive::addVisionMeasurement);
   public void updateVision() {
     m_vision.periodic();
-}
+    }
 
   // private final RollerSubsystem m_rollerSubsystem = new RollerSubsystem();
   // private final ElevatorSubsystem m_elevatorSubsystem = new ElevatorSubsystem();
@@ -76,8 +76,8 @@ public class RobotContainer {
     m_driverController
         .y()
         .onTrue(new InstantCommand(() -> m_robotDrive.zeroHeading(), m_robotDrive));
-    m_driverController.x().whileTrue(new RunCommand(() -> m_robotDrive.setX(), m_robotDrive));
-    m_driverController.b().onTrue(new InstantCommand(() -> m_robotDrive.setTargetPos(), m_robotDrive));
+    // m_driverController.x().whileTrue(new RunCommand(() -> m_robotDrive.setX(), m_robotDrive));
+    // m_driverController.b().onTrue(new InstantCommand(() -> m_robotDrive.setTargetPos(), m_robotDrive));
 
     m_driverController
         .rightStick()
@@ -95,17 +95,45 @@ public class RobotContainer {
                 m_robotDrive));
 
     m_driverController
-        .dpadDown()
+        .a()
         .whileTrue(
             new RunCommand(
-                () -> m_robotDrive.driveToPos(0, 0, true, true, Rotation2d.fromDegrees(0)),
-                m_robotDrive));
+                () -> m_robotDrive.quasistaticForward()));
+                    ;
 
     m_driverController
-        .a()
-        .onTrue(
-            new InstantCommand(() -> m_robotDrive.resetOdometry(new Pose2d(0, 0, Rotation2d.fromDegrees(0))), m_robotDrive)
-        );
+        .b()
+        .whileTrue(
+            new RunCommand(
+                () -> m_robotDrive.quasistaticReverse()));
+                    ;
+    m_driverController
+        .x()
+        .whileTrue(
+            new RunCommand(
+                () -> m_robotDrive.dynamicForward()));
+                    ;
+    m_driverController
+        .b()
+        .whileTrue(
+            new RunCommand(
+                () -> m_robotDrive.dynamicReverse()));
+                    ;
+                    
+                    
+
+    // m_driverController
+    //     .dpadDown()
+    //     .whileTrue(
+    //         new RunCommand(
+    //             () -> m_robotDrive.driveToPos(0, 0, true, true, Rotation2d.fromDegrees(0)),
+    //             m_robotDrive));
+
+    // // m_driverController
+    // //     .a()
+    // //     .onTrue(
+    // //         new InstantCommand(() -> m_robotDrive.resetOdometry(new Pose2d(0, 0, Rotation2d.fromDegrees(0))), m_robotDrive)
+    // //     );    
 
     /*
     // Roller subsystem button bindings
