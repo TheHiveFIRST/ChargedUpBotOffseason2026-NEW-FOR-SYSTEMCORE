@@ -13,9 +13,11 @@ import org.wpilib.command2.Command;
 import org.wpilib.command2.SubsystemBase;
 import org.wpilib.hardware.bus.CANPort;
 import org.wpilib.math.controller.ProfiledPIDController;
+import org.wpilib.telemetry.Telemetry;
+import org.wpilib.telemetry.TelemetryTable;
 
 public class ElevatorSubsystem extends SubsystemBase {
-  private final SparkMax m_elevatorMotorLeader;
+  //private final SparkMax m_elevatorMotorLeader;
   private final SparkMax m_elevatorMotorFollower;
 
   private final RelativeEncoder m_elevatorEncoder;
@@ -26,9 +28,12 @@ public class ElevatorSubsystem extends SubsystemBase {
 
   private double m_currentPosition = 0.0; // Current position of the elevator
 
+  private final TelemetryTable elevTelemetry =
+    Telemetry.getTable("elevator");
+
   public ElevatorSubsystem() {
-    m_elevatorMotorLeader =
-        new SparkMax(CANPort.CAN_S0, ElevatorConstants.ELEVATOR_LEADER_ID, MotorType.kBrushless);
+    //m_elevatorMotorLeader =
+        //new SparkMax(CANPort.CAN_S0, ElevatorConstants.ELEVATOR_LEADER_ID, MotorType.kBrushless);
     m_elevatorMotorFollower =
         new SparkMax(CANPort.CAN_S0, ElevatorConstants.ELEVATOR_FOLLOWER_ID, MotorType.kBrushless);
 
@@ -41,16 +46,16 @@ public class ElevatorSubsystem extends SubsystemBase {
 
     m_elevatorPIDController.setTolerance(0.2, 0.2);
 
-    m_elevatorMotorLeader.configure(
-        ElevatorConfig.ElevatorMotorConfig,
-        ResetMode.kResetSafeParameters,
-        PersistMode.kPersistParameters);
+    //m_elevatorMotorLeader.configure(
+    //    ElevatorConfig.ElevatorMotorConfig,
+    //    ResetMode.kResetSafeParameters,
+    //    PersistMode.kPersistParameters);
     m_elevatorMotorFollower.configure(
         ElevatorConfig.ElevatorMotorConfig,
         ResetMode.kResetSafeParameters,
         PersistMode.kPersistParameters);
 
-    m_elevatorEncoder = m_elevatorMotorLeader.getEncoder();
+    m_elevatorEncoder = m_elevatorMotorFollower.getEncoder();
     m_elevatorEncoder.setPosition(m_currentPosition);
   }
 
@@ -65,7 +70,7 @@ public class ElevatorSubsystem extends SubsystemBase {
 
   //  Set the speed of the elevator motors
   public void setElevatorSpeed(double speed) {
-    m_elevatorMotorLeader.setThrottle(speed);
+    //m_elevatorMotorLeader.setThrottle(speed);
     m_elevatorMotorFollower.setThrottle(-speed);
   }
 
@@ -90,8 +95,12 @@ public class ElevatorSubsystem extends SubsystemBase {
   @Override
   public void periodic() {
     m_currentPosition = m_elevatorEncoder.getPosition().get();
-    double output = m_elevatorPIDController.calculate(m_currentPosition, m_targetPosition);
+    double output = -m_elevatorPIDController.calculate(m_currentPosition, m_targetPosition);
     setElevatorSpeed(output + ElevatorConstants.ELEVATOR_FEED_FORWARD);
+    elevTelemetry.log("Current Position", m_currentPosition);
+    elevTelemetry.log("velocity", m_elevatorEncoder.getVelocity().get());
+    elevTelemetry.log("targetPosition", m_targetPosition);
+    
   }
 
   public Command MoveElevatorToPositionCommand(double position) {

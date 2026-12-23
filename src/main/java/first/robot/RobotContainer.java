@@ -6,6 +6,8 @@ package first.robot;
 
 import first.robot.GeneralConstants.OIConstants;
 import first.subsystems.Drive.DriveSubsystem;
+import first.subsystems.Elevator.ElevatorConstants;
+import first.subsystems.Elevator.ElevatorSubsystem;
 import first.subsystems.RollerSubsystem.RollerSubsystem;
 
 import org.wpilib.math.geometry.Pose2d;
@@ -26,8 +28,8 @@ import org.wpilib.math.util.MathUtil;
 public class RobotContainer {
   // The robot's subsystems
   private final DriveSubsystem m_robotDrive = new DriveSubsystem();
-  private final RollerSubsystem m_rollerSubsystem = new RollerSubsystem();
-  // private final ElevatorSubsystem m_elevatorSubsystem = new ElevatorSubsystem();
+  //private final RollerSubsystem m_rollerSubsystem = new RollerSubsystem();
+   private final ElevatorSubsystem m_elevatorSubsystem = new ElevatorSubsystem();
 
   // The driver's controller
   private final CommandXboxController m_driverController =
@@ -54,10 +56,9 @@ public class RobotContainer {
                     true,
                     true),
             m_robotDrive));
-    m_rollerSubsystem.setDefaultCommand(m_rollerSubsystem.RollerHoldCommand());
-    // m_elevatorSubsystem.setDefaultCommand(
-    //
-    // m_elevatorSubsystem.MoveElevatorToPositionCommand(ElevatorConstants.ELEVATOR_MIN_POSITION));
+    // m_rollerSubsystem.setDefaultCommand(m_rollerSubsystem.RollerHoldCommand());
+     m_elevatorSubsystem.setDefaultCommand(
+        m_elevatorSubsystem.MoveElevatorToPositionCommand(ElevatorConstants.ELEVATOR_MIN_POSITION));
   }
 
   /**
@@ -103,9 +104,9 @@ public class RobotContainer {
 
     
     // Roller subsystem button bindings
-    m_driverController.b().whileTrue(m_rollerSubsystem.RollerOuttakeCommand());
-    m_driverController.leftTrigger(0.3).whileTrue(m_rollerSubsystem.RollerIntakeCommand());
-    /* 
+    //m_driverController.b().whileTrue(m_rollerSubsystem.RollerOuttakeCommand());
+    //m_driverController.leftTrigger(0.3).whileTrue(m_rollerSubsystem.RollerIntakeCommand());
+    
 
     // Elevator subsystem button bindings
     m_driverController
@@ -113,6 +114,7 @@ public class RobotContainer {
         .whileTrue(
             m_elevatorSubsystem.MoveElevatorToPositionCommand(
                 ElevatorConstants.ELEVATOR_HIGH_SCORING_POSITION));
+    /*             
     m_driverController
         .rightBumper()
         .whileTrue(
