@@ -5,5 +5,7 @@ public class RollerConstants {
   public static final double kRollerOuttakeSpeed = -1.0; // Speed
   public static final double kRollerHoldSpeed = 0.2; // Speed for holding
 
-  public static final int kRollerMotorPort = 1; // CAN ID for the roller motor
+  
+
+  public static final int kRollerMotorPort = 10; // CAN ID for the roller motor
 }

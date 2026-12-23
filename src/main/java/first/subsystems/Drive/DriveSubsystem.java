@@ -11,6 +11,7 @@ import com.pathplanner.lib.controllers.PPHolonomicDriveController;
 import org.wpilib.command2.SubsystemBase;
 import org.wpilib.driverstation.MatchState;
 import org.wpilib.hardware.imu.OnboardIMU;
+
 import org.wpilib.math.controller.PIDController;
 import org.wpilib.math.estimator.SwerveDrivePoseEstimator;
 import org.wpilib.math.geometry.Pose2d;
@@ -27,6 +28,7 @@ import org.wpilib.telemetry.Telemetry;
 import org.wpilib.telemetry.TelemetryTable;
 
 import first.subsystems.Vision.VisionSubsystem;
+
 
 public class DriveSubsystem extends SubsystemBase {
   // Create MAXSwerveModules
@@ -355,7 +357,7 @@ public class DriveSubsystem extends SubsystemBase {
       boolean slowMode,
       Rotation2d targetHeading) {
     m_headingPID.setSetpoint(targetHeading.getDegrees());
-    m_headingPID.setTolerance(1.5);
+    m_headingPID.setTolerance(DriveConstants.HeadingkTolerance);
     atHeading = m_headingPID.atSetpoint();
     double rot = m_headingPID.calculate(m_gyro.getRotation2d().getDegrees());
     rot = Math.min(1.0, Math.max(-1.0, rot));

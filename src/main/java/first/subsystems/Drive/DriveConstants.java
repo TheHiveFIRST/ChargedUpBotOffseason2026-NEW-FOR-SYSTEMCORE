@@ -2,7 +2,7 @@ package first.subsystems.Drive;
 
 import org.wpilib.math.geometry.Translation2d;
 import org.wpilib.math.kinematics.SwerveDriveKinematics;
-import org.wpilib.math.trajectory.TrapezoidProfile;
+
 import org.wpilib.math.util.Units;
 
 public final class DriveConstants {
@@ -46,9 +46,17 @@ public final class DriveConstants {
     public static final boolean kGyroReversed = false;
 
 
-            //TODO: notate which of these corresponds to whihc direction robot tilts in, and tune them
+    //TODO: notate which of these corresponds to whihc direction robot tilts in, and tune them
     public static final double kPitchPositiveThreshold = 0.05; // Threshold for positive pitch correction 
     public static final double kPitchNegativeThreshold = -0.05; // Threshold for negative pitch
     public static final double kRollPositiveThreshold = 0.05; // Threshold for positive roll correction
     public static final double kRollNegativeThreshold = -0.05; // Threshold for negative roll
+    //PID coefficients
+    public static final double HeadingkP = 0.12;
+    public static final double HeadingkI = 0.0;
+    public static final double HeadingkD = 0.01;
+    public static final double HeadingkTolerance = 1.5;
+
+    public static final double DrivekP = 5;
+    public static final double DriveTolerance = 0.03;
   }
