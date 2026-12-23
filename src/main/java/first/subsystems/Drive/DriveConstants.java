@@ -15,9 +15,9 @@ public final class DriveConstants {
     public static final double kMaxAngularSpeed = 2 * Math.PI; // radians per second
 
     // Chassis configuration
-    public static final double kTrackWidth = Units.inchesToMeters(26.5);
+    public static final double kTrackWidth = Units.inchesToMeters(24.75);
     // Distance between centers of right and left wheels on robot
-    public static final double kWheelBase = Units.inchesToMeters(26.5);
+    public static final double kWheelBase = Units.inchesToMeters(24.75);
     // Distance between front and back wheels on robot
     public static final SwerveDriveKinematics kDriveKinematics =
         new SwerveDriveKinematics(
@@ -45,7 +45,13 @@ public final class DriveConstants {
 
     public static final boolean kGyroReversed = false;
 
-    //PID coefficientds
+
+    //TODO: notate which of these corresponds to whihc direction robot tilts in, and tune them
+    public static final double kPitchPositiveThreshold = 0.05; // Threshold for positive pitch correction 
+    public static final double kPitchNegativeThreshold = -0.05; // Threshold for negative pitch
+    public static final double kRollPositiveThreshold = 0.05; // Threshold for positive roll correction
+    public static final double kRollNegativeThreshold = -0.05; // Threshold for negative roll
+    //PID coefficients
     public static final double HeadingkP = 0.12;
     public static final double HeadingkI = 0.0;
     public static final double HeadingkD = 0.01;

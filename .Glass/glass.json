@@ -1,0 +1,57 @@
+{
+  "NetworkTables": {
+    "Persistent Values": {"open": false},
+    "transitory": {
+      "Telemetry": {
+        "Odometry": {
+          "Pose2d##v_\/Telemetry\/Odometry\/Pose": {
+            "Rotation2d##v_rotation": {"open": true},
+            "Translation2d##v_translation": {"open": true},
+            "open": true
+          },
+          "open": true
+        },
+        "OdometryAndVision": {
+          "Pose2d##v_\/Telemetry\/OdometryAndVision\/Pose": {
+            "Rotation2d##v_rotation": {"open": true},
+            "Translation2d##v_translation": {"open": true},
+            "open": true
+          },
+          "open": true
+        },
+        "Vision": {
+          "Pose2d##v_\/Telemetry\/Vision\/Pose": {
+            "Rotation2d##v_rotation": {"open": true},
+            "Translation2d##v_translation": {"open": true}
+          },
+          "Pose2d##v_\/Telemetry\/Vision\/pose": {
+            "Rotation2d##v_rotation": {"open": true},
+            "Translation2d##v_translation": {"open": true},
+            "open": true
+          },
+          "open": true
+        },
+        "open": true
+      },
+      "photonvision": {
+        "Limelight_3_Forward_Facing": {
+          "Transform3d##v_\/photonvision\/Limelight_3_Forward_Facing\/targetPose": {
+            "Rotation3d##v_rotation": {"open": true},
+            "open": true
+          },
+          "open": true
+        },
+        "open": true
+      }
+    },
+    "types": {"\/DriverStation": "DriverStation"}
+  },
+  "NetworkTables Info": {
+    "Connections": {"open": true},
+    "visible": true
+  },
+  "NetworkTables Settings": {
+    "mode": "Client",
+    "serverTeam": "9994"
+  }
+}

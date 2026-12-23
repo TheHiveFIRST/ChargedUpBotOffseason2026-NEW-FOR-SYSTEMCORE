@@ -22,7 +22,7 @@ public class Robot extends OpModeRobot {
   /** This function is called periodically during all modes. */
   @Override
   public void robotPeriodic() {
-    
+    m_robotContainer.updateVision();
 
   }
 

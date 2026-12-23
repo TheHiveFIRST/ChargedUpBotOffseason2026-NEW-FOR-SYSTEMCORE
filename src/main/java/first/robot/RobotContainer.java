@@ -6,6 +6,7 @@ package first.robot;
 
 import first.robot.GeneralConstants.OIConstants;
 import first.subsystems.Drive.DriveSubsystem;
+import first.subsystems.Vision.VisionSubsystem;
 import first.subsystems.Elevator.ElevatorConstants;
 import first.subsystems.Elevator.ElevatorSubsystem;
 import first.subsystems.RollerSubsystem.RollerSubsystem;
@@ -28,8 +29,13 @@ import org.wpilib.math.util.MathUtil;
 public class RobotContainer {
   // The robot's subsystems
   private final DriveSubsystem m_robotDrive = new DriveSubsystem();
-  //private final RollerSubsystem m_rollerSubsystem = new RollerSubsystem();
-   private final ElevatorSubsystem m_elevatorSubsystem = new ElevatorSubsystem();
+  private final VisionSubsystem m_vision = new VisionSubsystem(m_robotDrive::addVisionMeasurement);
+  public void updateVision() {
+    m_vision.periodic();
+}
+
+  // private final RollerSubsystem m_rollerSubsystem = new RollerSubsystem();
+  private final ElevatorSubsystem m_elevatorSubsystem = new ElevatorSubsystem();
 
   // The driver's controller
   private final CommandXboxController m_driverController =
@@ -73,6 +79,7 @@ public class RobotContainer {
         .y()
         .onTrue(new InstantCommand(() -> m_robotDrive.zeroHeading(), m_robotDrive));
     m_driverController.x().whileTrue(new RunCommand(() -> m_robotDrive.setX(), m_robotDrive));
+    m_driverController.b().onTrue(new InstantCommand(() -> m_robotDrive.setTargetPos(), m_robotDrive));
 
     m_driverController
         .rightStick()
