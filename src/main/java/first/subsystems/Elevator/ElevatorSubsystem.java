@@ -6,10 +6,12 @@ import com.revrobotics.ResetMode;
 import com.revrobotics.spark.SparkLowLevel.MotorType;
 
 import first.subsystems.Drive.DriveSubsystem;
+import first.subsystems.RollerSubsystem.RollerSubsystem;
 
 import com.revrobotics.spark.SparkMax;
 
 import org.wpilib.command2.Command;
+import org.wpilib.command2.Commands;
 import org.wpilib.command2.SubsystemBase;
 import org.wpilib.hardware.bus.CANPort;
 import org.wpilib.math.controller.ProfiledPIDController;
@@ -27,6 +29,8 @@ public class ElevatorSubsystem extends SubsystemBase {
   private double m_targetPosition = 0.0; // Target position for the elevator
 
   private double m_currentPosition = 0.0; // Current position of the elevator
+
+  public static boolean ElevatorRetracted = true;
 
   private final TelemetryTable elevTelemetry =
     Telemetry.getTable("elevator");
@@ -102,7 +106,7 @@ public class ElevatorSubsystem extends SubsystemBase {
     elevTelemetry.log("Current Position", m_currentPosition);
     elevTelemetry.log("velocity", m_elevatorEncoder.getVelocity().get());
     elevTelemetry.log("targetPosition", m_targetPosition);
-    
+    ElevatorRetracted = m_currentPosition < ElevatorConstants.ELEVATOR_HAS_PEICE_POSITION;
   }
 
   public Command MoveElevatorToPositionCommand(double position) {
@@ -110,5 +114,14 @@ public class ElevatorSubsystem extends SubsystemBase {
         () -> {
           setTargetPosition(position);
         });
+  }
+
+  public Command RetractElevatorCommand() {
+    return Commands.either(
+        MoveElevatorToPositionCommand(ElevatorConstants.ELEVATOR_HAS_PEICE_POSITION), //the elevator needs to be a little bit extended  if it has a game peice
+        MoveElevatorToPositionCommand(ElevatorConstants.ELEVATOR_MIN_POSITION),
+        () -> RollerSubsystem.gamePeiceDetected
+    );
+
   }
 }

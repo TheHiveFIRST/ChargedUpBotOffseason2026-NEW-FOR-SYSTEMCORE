@@ -18,8 +18,8 @@ public class ElevatorConstants {
       0; // Feedforward gain for the elevator to fight gravity
 
   public static final double ELEVATOR_MIN_POSITION = 0.0;
-  public static final double ELEVATOR_LOW_SCORING_POSITION = 1.0;
+  public static final double ELEVATOR_HAS_PEICE_POSITION = 1.0;
   public static final double ELEVATOR_MID_SCORING_POSITION = 2.0;
-  public static final double ELEVATOR_HIGH_SCORING_POSITION = 3.0;
+  public static final double ELEVATOR_HIGH_SCORING_POSITION = 60.0;
   public static final double ELEVATOR_INTAKE_POSITION = 200.0; // Maximum position of the elevator is 32 ish rotations, tune for the actual robot
 }

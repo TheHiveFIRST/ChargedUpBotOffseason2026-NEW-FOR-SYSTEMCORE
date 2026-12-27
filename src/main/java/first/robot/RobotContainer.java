@@ -4,6 +4,7 @@
 
 package first.robot;
 
+import first.robot.Commands.MoveToScoreCommand;
 import first.robot.GeneralConstants.OIConstants;
 import first.subsystems.Drive.DriveSubsystem;
 import first.subsystems.Vision.VisionSubsystem;
@@ -64,7 +65,7 @@ public class RobotContainer {
             m_robotDrive));
     // m_rollerSubsystem.setDefaultCommand(m_rollerSubsystem.RollerHoldCommand());
      m_elevatorSubsystem.setDefaultCommand(
-        m_elevatorSubsystem.MoveElevatorToPositionCommand(ElevatorConstants.ELEVATOR_MIN_POSITION));
+        m_elevatorSubsystem.RetractElevatorCommand());
   }
 
   /**
@@ -100,7 +101,7 @@ public class RobotContainer {
         .dpadDown()
         .whileTrue(
             new RunCommand(
-                () -> m_robotDrive.driveToPos(true, true, Rotation2d.fromDegrees(0)),
+                () -> m_robotDrive.driveToPos(true, true, DriveSubsystem.mTargetPosition),
                 m_robotDrive));
 
     m_driverController
@@ -119,8 +120,7 @@ public class RobotContainer {
     m_driverController
         .rightTrigger(0.3)
         .whileTrue(
-            m_elevatorSubsystem.MoveElevatorToPositionCommand(
-                ElevatorConstants.ELEVATOR_INTAKE_POSITION));
+            new MoveToScoreCommand(m_robotDrive, m_elevatorSubsystem));
     /*             
     m_driverController
         .rightBumper()
@@ -139,6 +139,8 @@ public class RobotContainer {
                 ElevatorConstants.ELEVATOR_INTAKE_POSITION));
     */
   }
+
+  
 
   /**
    * Use this to pass the autonomous command to the main {@link Robot} class.

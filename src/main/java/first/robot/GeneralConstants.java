@@ -4,6 +4,8 @@
 
 package first.robot;
 
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.math.geometry.Translation2d;
 import org.wpilib.math.kinematics.SwerveDriveKinematics;
 import org.wpilib.math.trajectory.TrapezoidProfile;
@@ -43,5 +45,9 @@ public final class GeneralConstants {
 
   public static final class NeoMotorConstants {
     public static final double kFreeSpeedRpm = 5676;
+  }
+
+  public static final class feildPosCostants{
+    public static final Pose2d kScoringPose = new Pose2d(14.5, 4.1, new Rotation2d());
   }
 }

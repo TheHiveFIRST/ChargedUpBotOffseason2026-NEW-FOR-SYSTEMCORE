@@ -27,6 +27,7 @@ import org.wpilib.math.util.MathUtil;
 import org.wpilib.telemetry.Telemetry;
 import org.wpilib.telemetry.TelemetryTable;
 
+import first.subsystems.Elevator.ElevatorSubsystem;
 import first.subsystems.Vision.VisionSubsystem;
 
 
@@ -79,7 +80,7 @@ public class DriveSubsystem extends SubsystemBase {
   private final TelemetryTable imuTelemetry =
     Telemetry.getTable("imu");
   
-  private static Pose2d TargetPosition = new Pose2d(0, 0, new Rotation2d().fromDegrees(0));
+  public static Pose2d mTargetPosition = new Pose2d(0, 0, new Rotation2d().fromDegrees(0));
 
   // PoseEstimator combines wheel odometry with vision measurements
   private final SwerveDrivePoseEstimator m_poseEstimator =
@@ -267,7 +268,7 @@ public class DriveSubsystem extends SubsystemBase {
 
   public void drive(
       double xSpeed, double ySpeed, double rot, boolean fieldRelative, boolean slowMode) {
-    if (slowMode) {
+    if (slowMode || !ElevatorSubsystem.ElevatorRetracted) {
       xSpeed *= DriveConstants.kSlowModeMultiplier;
       ySpeed *= DriveConstants.kSlowModeMultiplier;
       rot *= DriveConstants.kSlowModeMultiplier;
@@ -369,17 +370,18 @@ public class DriveSubsystem extends SubsystemBase {
     }
   }
   public void setTargetPos() {
-    TargetPosition = getPose();
+    mTargetPosition = getPose();
   }
 
   public void driveToPos(
       
       boolean fieldRelative,
       boolean slowMode,
-      Rotation2d targetHeading) {
+      Pose2d Target) {
+    Rotation2d targetHeading = Target.getRotation();
     m_headingPID.setSetpoint(targetHeading.getDegrees());
-    double xerror = TargetPosition.getX() - getPose().getX();
-    double yerror = TargetPosition.getY() - getPose().getY();
+    double xerror = Target.getX() - getPose().getX();
+    double yerror = Target.getY() - getPose().getY();
     double derror = Math.hypot(xerror, yerror);
     //double xp = 5;
     //ouble yp = 5;
@@ -395,7 +397,7 @@ public class DriveSubsystem extends SubsystemBase {
     m_headingPID.setTolerance(2);
     atHeading = m_headingPID.atSetpoint();
 
-    atPos = Math.sqrt((xerror * xerror + yerror * yerror)) < 0.01;
+    atPos = Math.sqrt((xerror * xerror + yerror * yerror)) < 0.03;
     if (!atPos) {
       xclamped = dclamped * (xerror / derror);
       yclamped = dclamped * (yerror / derror);
