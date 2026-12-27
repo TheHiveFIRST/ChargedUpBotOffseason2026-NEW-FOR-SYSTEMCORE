@@ -5,12 +5,15 @@ import com.revrobotics.ResetMode;
 import com.revrobotics.spark.SparkLowLevel.MotorType;
 import com.revrobotics.spark.SparkMax;
 import org.wpilib.command2.Command;
+import org.wpilib.command2.FunctionalCommand;
 import org.wpilib.command2.SubsystemBase;
 import org.wpilib.hardware.bus.CANPort;
 
 public class RollerSubsystem extends SubsystemBase {
   // The SparkMax motor controller for the roller mechanism
   private final SparkMax m_rollerMotor;
+
+  public static boolean gamePeiceDetected = false; // Flag to indicate if a game piece is detected
 
   public RollerSubsystem() {
     // Initialize the SparkMax motor controller on CAN port 0 with a brushless motor type
@@ -20,6 +23,19 @@ public class RollerSubsystem extends SubsystemBase {
         RollerConfig.RollerMotorConfig,
         ResetMode.kResetSafeParameters,
         PersistMode.kPersistParameters);
+  }
+
+  public void updateGamePieceDetection() {
+    if (m_rollerMotor.getOutputCurrent().get() > RollerConstants.kCurrentThreshold){
+      gamePeiceDetected = true;
+    } else {
+      gamePeiceDetected = false;
+    }
+  }
+
+  public boolean getGamePieceDetectionStatus() {
+    updateGamePieceDetection();
+    return gamePeiceDetected;
   }
 
   public void setRollerSpeed(double speed) {
@@ -55,7 +71,7 @@ public class RollerSubsystem extends SubsystemBase {
     return run(
         () -> {
           Intake();
-        });
+        }).until(() -> getGamePieceDetectionStatus());
   }
 
   public Command RollerOuttakeCommand() {
@@ -77,5 +93,12 @@ public class RollerSubsystem extends SubsystemBase {
         () -> {
           Hold();
         });
+  }
+
+  public void periodic() {
+    // This method will be called once per scheduler run
+    // You can add any periodic tasks related to the roller subsystem here
+    updateGamePieceDetection(); // Update the game piece detection status
+
   }
 }

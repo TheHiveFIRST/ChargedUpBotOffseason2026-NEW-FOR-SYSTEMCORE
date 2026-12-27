@@ -100,7 +100,7 @@ public class RobotContainer {
         .dpadDown()
         .whileTrue(
             new RunCommand(
-                () -> m_robotDrive.driveToPos(0, 0, true, true, Rotation2d.fromDegrees(0)),
+                () -> m_robotDrive.driveToPos(true, true, Rotation2d.fromDegrees(0)),
                 m_robotDrive));
 
     m_driverController
@@ -120,7 +120,7 @@ public class RobotContainer {
         .rightTrigger(0.3)
         .whileTrue(
             m_elevatorSubsystem.MoveElevatorToPositionCommand(
-                ElevatorConstants.ELEVATOR_HIGH_SCORING_POSITION));
+                ElevatorConstants.ELEVATOR_INTAKE_POSITION));
     /*             
     m_driverController
         .rightBumper()

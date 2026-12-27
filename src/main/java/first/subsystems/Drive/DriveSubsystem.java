@@ -373,8 +373,7 @@ public class DriveSubsystem extends SubsystemBase {
   }
 
   public void driveToPos(
-      double xTarget,
-      double yTarget,
+      
       boolean fieldRelative,
       boolean slowMode,
       Rotation2d targetHeading) {
